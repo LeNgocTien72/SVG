@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pro Cutout Studio — Tách nền thông minh &amp; Cọ Giữ/Xóa</title>
+  <title>Design Studio v3 — Vector Text Mượt Không Răng Cưa · CorelDRAW Helper</title>
+  <script
+    src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"
+    onerror="this.onerror=null;this.src='https://unpkg.com/imagetracerjs@1.2.6/imagetracer_v1.2.6.js';"
+  ></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f8fafc;
       --card: #ffffff;
       --border: #e2e8f0;
       --text: #0f172a;
@@ -14,10 +18,9 @@
       --primary: #4f46e5;
       --primary-hover: #4338ca;
       --primary-soft: #eef2ff;
-      --erase: #dc2626;
-      --erase-soft: #fef2f2;
-      --keep: #16a34a;
-      --keep-soft: #f0fdf4;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --danger: #dc2626;
       --radius: 12px;
     }
 
@@ -29,47 +32,70 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      overflow-x: hidden;
     }
 
     .wrap {
-      max-width: 1360px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 14px 18px 28px;
+      padding: 18px 20px 36px;
     }
 
-    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .header h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
     .badge {
-      background: #dcfce7;
-      color: #15803d;
-      padding: 4px 12px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
     }
 
-    /* Main Grid */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     .grid {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
       align-items: start;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 920px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -77,113 +103,14 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 16px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
-    /* Top Toolbar inside Canvas Card */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .toolbar-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* Backdrop selector */
-    .bg-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 2px solid #cbd5e1;
-      cursor: pointer;
-      padding: 0;
-    }
-    .bg-dot.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
-    .bg-dot.checker {
-      background-color: #fff;
-      background-image:
-        linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
-        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
-        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
-      background-size: 10px 10px;
-      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
-    }
-    .bg-dot.dark { background: #111827; }
-    .bg-dot.green { background: #00b140; }
-    .bg-dot.white { background: #ffffff; }
-
-    /* Viewport */
-    .stage-wrap {
-      width: 100%;
-      height: 540px;
-      overflow: auto;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      user-select: none;
-    }
-    .stage-wrap.bg-checker {
-      background-color: #ffffff;
-      background-image:
-        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
-        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
-        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-    }
-    .stage-wrap.bg-dark { background: #111827; }
-    .stage-wrap.bg-green { background: #00b140; }
-    .stage-wrap.bg-white { background: #ffffff; }
-
-    .placeholder {
-      text-align: center;
-      color: var(--muted);
-      padding: 24px;
-      font-size: 14px;
-      background: rgba(255, 255, 255, 0.9);
-      border-radius: 10px;
-    }
-
-    #main-canvas {
-      display: none;
-      margin: auto;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-      image-rendering: auto;
-    }
-    #main-canvas.cursor-none { cursor: none; }
-    #main-canvas.cursor-cross { cursor: crosshair; }
-    #main-canvas.cursor-grab { cursor: grab; }
-    #main-canvas.cursor-grabbing { cursor: grabbing; }
-
-    /* Floating Brush Cursor */
-    #brush-cursor {
-      position: fixed;
-      pointer-events: none;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      display: none;
-      z-index: 9999;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
-    }
-
-    /* Dropzone */
     .dropzone {
       border: 2px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: var(--radius);
+      padding: 16px;
       text-align: center;
       cursor: pointer;
       background: #f8fafc;
@@ -193,97 +120,193 @@
       border-color: var(--primary);
       background: var(--primary-soft);
     }
-    .dropzone input { display: none; }
-    .dropzone-title { font-size: 13.5px; font-weight: 700; }
-    .dropzone-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .dropzone input[type="file"] { display: none; }
+    .dropzone-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .dropzone-sub { font-size: 12px; color: var(--muted); }
+    .thumb-preview {
+      max-height: 110px;
+      max-width: 100%;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: none;
+    }
 
-    /* Section labels */
-    .sec-title {
-      font-size: 11.5px;
-      font-weight: 800;
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .preview-stage {
+      width: 100%;
+      min-height: 410px;
+      max-height: 550px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      position: relative;
+    }
+    .preview-placeholder {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 20px;
+    }
+    .preview-stage canvas {
+      max-width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+    }
+    .preview-stage canvas.clickable { cursor: crosshair; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--muted);
       margin: 14px 0 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-
-    /* Tool Grid */
-    .tool-grid {
+    .mode-group {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-    .tool-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 10px;
+    .mode-card {
       border: 1.5px solid var(--border);
-      border-radius: 9px;
-      background: #fff;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
       cursor: pointer;
-      text-align: left;
+      background: #fff;
       transition: 0.15s;
     }
-    .tool-btn:hover { border-color: #94a3b8; }
-    .tool-btn .ico { font-size: 18px; line-height: 1; }
-    .tool-btn strong { display: block; font-size: 12.5px; color: var(--text); }
-    .tool-btn span { display: block; font-size: 11px; color: var(--muted); }
-
-    .tool-btn.active-erase {
-      border-color: var(--erase);
-      background: var(--erase-soft);
-    }
-    .tool-btn.active-erase strong { color: var(--erase); }
-
-    .tool-btn.active-keep {
-      border-color: var(--keep);
-      background: var(--keep-soft);
-    }
-    .tool-btn.active-keep strong { color: var(--keep); }
-
-    .tool-btn.active-pan {
+    .mode-card:hover { border-color: #94a3b8; }
+    .mode-card.active {
       border-color: var(--primary);
       background: var(--primary-soft);
+      color: var(--primary);
     }
+    .mode-card strong { display: block; font-size: 13px; }
+    .mode-card span { font-size: 11px; color: var(--muted); }
+    .mode-card.active span { color: var(--primary); opacity: 0.85; }
 
-    /* Controls */
-    .ctrl { margin-top: 10px; }
-    .ctrl-head {
+    .control-row { margin-top: 11px; }
+    .control-header {
       display: flex;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
-    .ctrl-head .val { color: var(--primary); font-variant-numeric: tabular-nums; }
-    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
-
-    .check-row {
+    .control-header .val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .checkbox-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
-      margin-top: 8px;
+      font-size: 13px;
       cursor: pointer;
       user-select: none;
     }
-    .check-row input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .checkbox-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
 
-    .pills {
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; font-weight: 600; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status-bar.ok { color: var(--success-text); font-weight: 600; }
+    .status-bar.err { color: var(--danger); font-weight: 600; }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .scale-pills {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
     .pill {
-      padding: 6px;
+      padding: 7px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
       background: #fff;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -293,902 +316,293 @@
       color: var(--primary);
     }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .btn:hover:not(:disabled) { background: #f1f5f9; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-sm { padding: 5px 9px; font-size: 12px; }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      width: 100%;
-      padding: 11px;
-      font-size: 13.5px;
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-
-    .status {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 18px;
-    }
-    .status.ok { color: #15803d; font-weight: 600; }
-
-    .tip {
-      margin-top: 10px;
-      padding: 9px 11px;
-      border-radius: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      font-size: 11.5px;
-      color: #334155;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 12px 0;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="brush-cursor"></div>
-
   <div class="wrap">
     <div class="header">
-      <h1>PRO CUTOUT STUDIO — TÁCH NỀN · CỌ GIỮ/XÓA · LÀM NÉT</h1>
-      <span class="badge">Ctrl + V dán ảnh · Ctrl + Z hoàn tác · Giữ Space kéo ảnh</span>
+      <h1>DESIGN STUDIO — VECTOR TEXT MƯỢT KHÔNG RĂNG CƯA</h1>
+      <span class="badge">v3 · Anti-Staircase Text Engine · CorelDRAW X7 Ready</span>
     </div>
 
-    <div class="grid">
-      <!-- CỘT TRÁI: VÙNG TỈA ẢNH TRỰC TIẾP -->
-      <div class="card">
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <button id="btn-undo" class="btn btn-sm" disabled title="Phím tắt: Ctrl + Z">↩️ Hoàn tác</button>
-            <button id="btn-auto-bg" class="btn btn-sm" disabled>✨ Tách nhanh viền ngoài</button>
-            <button id="btn-reset-mask" class="btn btn-sm" disabled>🔄 Hiện lại ảnh gốc</button>
-            <button id="btn-compare" class="btn btn-sm" disabled>👁️ Giữ xem gốc</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-vector">📐 1. Ảnh → Vector SVG (Khử răng cưa chữ)</button>
+      <button class="tab-btn" data-tab="tab-enhance">✨ 2. Tách nền nhanh &amp; Làm nét (PNG)</button>
+    </div>
+
+    <!-- ==================== TAB 1: VECTOR SVG ==================== -->
+    <div id="tab-vector" class="tab-panel active">
+      <div class="grid">
+        <!-- Cột trái: Live Preview -->
+        <div class="card">
+          <div class="preview-toolbar">
+            <strong style="font-size:14px;">Xem trước Vector SVG thật (Zoom không vỡ nét)</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="v-compare-btn" class="btn btn-sm" disabled>👁️ Giữ xem ảnh gốc</button>
+              <label style="font-size:12px; color:var(--muted);">
+                Zoom: <span id="v-zoom-val">150%</span>
+                <input id="v-zoom" type="range" min="50" max="400" step="10" value="150" style="width:95px; vertical-align:middle;" />
+              </label>
+            </div>
           </div>
-          <div class="toolbar-group">
-            <span style="font-size:11.5px; color:var(--muted); font-weight:600;">Nền soi:</span>
-            <button class="bg-dot checker active" data-bg="bg-checker" title="Nền caro trong suốt"></button>
-            <button class="bg-dot dark" data-bg="bg-dark" title="Nền đen (dễ soi viền trắng thừa)"></button>
-            <button class="bg-dot green" data-bg="bg-green" title="Nền xanh lá (dễ soi viền tối/sáng)"></button>
-            <button class="bg-dot white" data-bg="bg-white" title="Nền trắng"></button>
-            <span style="margin-left:6px; font-size:12px; color:var(--muted);">
-              Zoom: <strong id="zoom-val">100%</strong>
-              <input id="zoom-slider" type="range" min="50" max="400" step="10" value="100" style="width:85px; vertical-align:middle;" />
-            </span>
+
+          <div id="v-stage" class="preview-stage">
+            <div class="preview-placeholder">
+              Nhấn <strong>Ctrl + V</strong> ở bất kỳ đâu hoặc chọn ảnh ở cột phải.<br />
+              Lõi v3 tự xóa bậc thang pixel, tách đúng góc vuông và vuốt cong <strong>Bézier mượt</strong>.
+            </div>
+          </div>
+
+          <div id="v-status" class="status-bar"></div>
+
+          <div class="btn-row">
+            <button id="v-download-btn" class="btn btn-primary" disabled>⬇️ TẢI FILE VECTOR (.SVG)</button>
+            <button id="v-copy-svg-btn" class="btn" disabled>📋 Copy mã SVG</button>
           </div>
         </div>
 
-        <div id="stage-wrap" class="stage-wrap bg-checker">
-          <div id="placeholder" class="placeholder">
-            <strong>Nhấn Ctrl + V</strong> để dán ảnh chụp màn hình hoặc chọn file bên phải.<br />
-            Dùng <strong>Đũa thần</strong> bấm vào góc nền thừa (trắng, xanh, cam...) hoặc dùng <strong>Cọ Xóa / Cọ Giữ lại</strong> để tỉa chuẩn 100%.
+        <!-- Cột phải: Điều khiển -->
+        <div class="card">
+          <div id="v-dropzone" class="dropzone">
+            <input id="v-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" />
+            <div class="dropzone-title">📋 Dán ảnh (Ctrl + V) hoặc bấm chọn file</div>
+            <div class="dropzone-sub">Hỗ trợ PNG, JPG, WEBP · Kéo thả trực tiếp vào đây</div>
+            <img id="v-thumb" class="thumb-preview" alt="Ảnh gốc" />
           </div>
-          <canvas id="main-canvas"></canvas>
-        </div>
 
-        <div id="status-bar" class="status"></div>
+          <div class="section-label">Chọn kiểu Vector</div>
+          <div class="mode-group" id="v-modes">
+            <div class="mode-card active" data-mode="bw">
+              <strong>Chữ &amp; Icon chuẩn</strong>
+              <span>Mượt tối đa</span>
+            </div>
+            <div class="mode-card" data-mode="thin">
+              <strong>Chữ nét mảnh</strong>
+              <span>Giữ nét nhỏ sắc</span>
+            </div>
+            <div class="mode-card" data-mode="color">
+              <strong>Nhiều màu</strong>
+              <span>Logo phức tạp</span>
+            </div>
+          </div>
+
+          <div class="checkbox-list">
+            <label class="checkbox-item" id="v-keep-color-wrap">
+              <input id="v-keep-color" type="checkbox" checked />
+              <span>Tự giữ màu chữ gốc (Chữ đen tự ép #000000 chuẩn in)</span>
+            </label>
+            <label class="checkbox-item" id="v-snap-wrap">
+              <input id="v-snap-axis" type="checkbox" checked />
+              <span>Tự căn thẳng nét ngang / dọc cho chữ (Chống nghiêng méo)</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="v-remove-bg" type="checkbox" checked />
+              <span>Xóa nền trắng ngoài (Giữ trong suốt cho CorelDRAW)</span>
+            </label>
+            <label class="checkbox-item" id="v-invert-wrap">
+              <input id="v-invert" type="checkbox" />
+              <span>Đảo màu (Dùng khi chữ sáng trên nền tối)</span>
+            </label>
+          </div>
+
+          <div class="control-row" id="v-thresh-wrap">
+            <div class="control-header">
+              <span>Độ dày / Ngưỡng đậm nhạt (Threshold)</span>
+              <span class="val" id="v-thresh-val">160</span>
+            </div>
+            <input id="v-thresh" type="range" min="60" max="235" step="5" value="160" />
+          </div>
+
+          <div class="control-row" id="v-blur-wrap">
+            <div class="control-header">
+              <span>Khử răng cưa ảnh gốc (Càng cao càng hết bậc thang)</span>
+              <span class="val" id="v-blur-val">3.5</span>
+            </div>
+            <input id="v-blur" type="range" min="1" max="7" step="0.5" value="3.5" />
+          </div>
+
+          <div class="control-row" id="v-corner-wrap">
+            <div class="control-header">
+              <span>Ngưỡng góc nhọn (Nhỏ = giữ góc vuông · Lớn = bo tròn)</span>
+              <span class="val" id="v-corner-val">54°</span>
+            </div>
+            <input id="v-corner" type="range" min="30" max="95" step="2" value="54" />
+          </div>
+
+          <div class="control-row hidden" id="v-colors-wrap">
+            <div class="control-header">
+              <span>Số màu tối đa (Chế độ Nhiều màu)</span>
+              <span class="val" id="v-colors-val">8</span>
+            </div>
+            <input id="v-colors" type="range" min="2" max="24" step="1" value="8" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <span>Độ mượt &amp; gọn node (Càng cao càng trơn và ít điểm)</span>
+              <span class="val" id="v-smooth-val">1.3</span>
+            </div>
+            <input id="v-smooth" type="range" min="0.5" max="3.0" step="0.1" value="1.3" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <span>Lọc đốm rác nhỏ</span>
+              <span class="val" id="v-speckle-val">6</span>
+            </div>
+            <input id="v-speckle" type="range" min="0" max="40" step="1" value="6" />
+          </div>
+
+          <div class="hint-box">
+            <strong>Mẹo chỉnh nhanh nếu ảnh gốc bị vỡ hạt nặng:</strong> Tăng <strong>Khử răng cưa lên 4.5–5.5</strong> và <strong>Độ mượt lên 1.5–1.8</strong>. Chữ 1 màu (xanh, đỏ, đen) cứ để chế độ <strong>Chữ &amp; Icon chuẩn</strong> + bật <em>Tự giữ màu chữ gốc</em> sẽ nét hơn hẳn chế độ Nhiều màu.
+          </div>
+        </div>
       </div>
+    </div>
 
-      <!-- CỘT PHẢI: CÔNG CỤ & LÀM NÉT -->
-      <div class="card">
-        <div id="dropzone" class="dropzone">
-          <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" />
-          <div class="dropzone-title">📋 Dán ảnh (Ctrl + V) hoặc bấm tải ảnh lên</div>
-          <div class="dropzone-sub">Kéo thả file PNG, JPG, WEBP vào đây</div>
-        </div>
-
-        <div class="sec-title">
-          <span>1. Chọn công cụ Xóa / Giữ lại</span>
-          <span style="font-weight:500; text-transform:none;">Phím: 1 · 2 · 3 · 4 · [ ]</span>
-        </div>
-
-        <div class="tool-grid">
-          <button class="tool-btn active-erase" data-tool="wand-erase">
-            <span class="ico">🪄</span>
-            <div>
-              <strong>Đũa thần Xóa (1)</strong>
-              <span>Click xóa mảng màu nền</span>
+    <!-- ==================== TAB 2: TÁCH NỀN & LÀM NÉT ==================== -->
+    <div id="tab-enhance" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <div class="preview-toolbar">
+            <strong style="font-size:14px;">Kết quả PNG (Click vào lỗ nền kín để xóa thêm)</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="e-undo-seed-btn" class="btn btn-sm" disabled>↩️ Hoàn tác điểm xóa</button>
+              <button id="e-clear-seeds-btn" class="btn btn-sm btn-danger" disabled>🗑️ Xóa hết điểm</button>
             </div>
-          </button>
-          <button class="tool-btn" data-tool="brush-erase">
-            <span class="ico">🧽</span>
-            <div>
-              <strong>Cọ Xóa (2)</strong>
-              <span>Tô tay vùng muốn bỏ</span>
+          </div>
+
+          <div id="e-stage" class="preview-stage">
+            <div class="preview-placeholder">
+              Nhấn <strong>Ctrl + V</strong> hoặc chọn ảnh ở cột phải.<br />
+              Click trực tiếp vào các lỗ trắng kín (như ruột chữ O, D, 종) để xóa sạch.
             </div>
-          </button>
-          <button class="tool-btn" data-tool="brush-keep">
-            <span class="ico">🖌️</span>
-            <div>
-              <strong>Cọ Giữ lại (3)</strong>
-              <span>Tô khôi phục chỗ lẹm</span>
+          </div>
+
+          <div id="e-status" class="status-bar"></div>
+
+          <div class="btn-row">
+            <button id="e-download-btn" class="btn btn-primary" disabled>⬇️ TẢI FILE PNG NỀN TRONG SUỐT</button>
+            <button id="e-send-vector-btn" class="btn" disabled>➡️ Đẩy sang Tab 1 (Vector SVG)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="e-dropzone" class="dropzone">
+            <input id="e-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" />
+            <div class="dropzone-title">📋 Dán ảnh (Ctrl + V) hoặc bấm chọn file</div>
+            <div class="dropzone-sub">Xử lý trong ~0.1 giây · Không giới hạn lượt dùng</div>
+            <img id="e-thumb" class="thumb-preview" alt="Ảnh gốc" />
+          </div>
+
+          <div class="section-label">1. Tách nền siêu tốc</div>
+          <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input id="e-remove-bg" type="checkbox" checked />
+              <span>Tự động tách nền ngoài (Giữ nguyên vùng trắng bên trong logo)</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="e-remove-all-match" type="checkbox" />
+              <span>Xóa toàn bộ vùng cùng màu nền (Kể cả lỗ kín bên trong chữ)</span>
+            </label>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <span>Độ mở rộng vùng màu nền (Tolerance)</span>
+              <span class="val" id="e-tol-val">32</span>
             </div>
-          </button>
-          <button class="tool-btn" data-tool="wand-keep">
-            <span class="ico">♻️</span>
-            <div>
-              <strong>Đũa thần Giữ (4)</strong>
-              <span>Click lấy lại cả mảng</span>
+            <input id="e-tol" type="range" min="5" max="100" step="1" value="32" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <span>Khử viền răng cưa (Feather)</span>
+              <span class="val" id="e-feather-val">1</span>
             </div>
-          </button>
-        </div>
-
-        <button class="tool-btn" data-tool="pan" style="width:100%; margin-top:8px; justify-content:center;">
-          <span class="ico">🖐️</span>
-          <div><strong>Kéo di chuyển ảnh (hoặc giữ phím Space)</strong></div>
-        </button>
-
-        <!-- Thông số Đũa thần -->
-        <div id="wand-options" class="ctrl">
-          <div class="ctrl-head">
-            <span>Độ nhạy màu Đũa thần (Tolerance)</span>
-            <span class="val" id="tol-val">28</span>
+            <input id="e-feather" type="range" min="0" max="3" step="1" value="1" />
           </div>
-          <input id="tol-slider" type="range" min="4" max="90" step="1" value="28" />
-        </div>
 
-        <!-- Thông số Cọ -->
-        <div id="brush-options" style="display:none;">
-          <div class="ctrl">
-            <div class="ctrl-head">
-              <span>Kích thước Cọ (Phím [ và ])</span>
-              <span class="val" id="size-val">24 px</span>
+          <div class="section-label">2. Phóng to &amp; Làm nét ảnh</div>
+          <div class="scale-pills" id="e-scales">
+            <button class="pill" data-scale="1">1x</button>
+            <button class="pill active" data-scale="2">2x</button>
+            <button class="pill" data-scale="3">3x</button>
+            <button class="pill" data-scale="4">4x</button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <span>Độ làm nét (Unsharp Mask)</span>
+              <span class="val" id="e-sharpen-val">0.8</span>
             </div>
-            <input id="size-slider" type="range" min="2" max="120" step="1" value="24" />
+            <input id="e-sharpen" type="range" min="0" max="2.5" step="0.1" value="0.8" />
           </div>
-          <div class="ctrl">
-            <div class="ctrl-head">
-              <span>Độ mềm viền Cọ (Softness)</span>
-              <span class="val" id="soft-val">25%</span>
+
+          <div class="control-row">
+            <div class="control-header">
+              <span>Tăng tương phản</span>
+              <span class="val" id="e-contrast-val">5</span>
             </div>
-            <input id="soft-slider" type="range" min="0" max="100" step="5" value="25" />
+            <input id="e-contrast" type="range" min="-30" max="50" step="5" value="5" />
           </div>
-        </div>
 
-        <div class="divider"></div>
-
-        <div class="sec-title"><span>2. Xử lý sạch viền cắt (Chống ám trắng)</span></div>
-        <div class="ctrl">
-          <div class="ctrl-head">
-            <span>Thu gọn viền cắt (Choke — bỏ viền trắng bám mép)</span>
-            <span class="val" id="choke-val">0 px</span>
+          <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input id="e-autocrop" type="checkbox" checked />
+              <span>Tự động cắt gọn phần viền trong suốt thừa</span>
+            </label>
           </div>
-          <input id="choke-slider" type="range" min="0" max="4" step="1" value="0" />
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head">
-            <span>Làm mượt mép cắt (Feather)</span>
-            <span class="val" id="feather-val">1</span>
-          </div>
-          <input id="feather-slider" type="range" min="0" max="3" step="1" value="1" />
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="sec-title"><span>3. Làm nét kênh sáng (Chống bệt màu)</span></div>
-        <div class="pills" id="scale-pills">
-          <button class="pill active" data-scale="1">1x (Gốc)</button>
-          <button class="pill" data-scale="2">2x (Rõ hơn)</button>
-          <button class="pill" data-scale="3">3x (Lớn)</button>
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head">
-            <span>Độ sắc nét (Luminance Sharpen)</span>
-            <span class="val" id="sharp-val">0.6</span>
-          </div>
-          <input id="sharp-slider" type="range" min="0" max="2.0" step="0.1" value="0.6" />
-        </div>
-        <div class="ctrl">
-          <div class="ctrl-head">
-            <span>Tăng độ trong / tương phản nhẹ</span>
-            <span class="val" id="contrast-val">5</span>
-          </div>
-          <input id="contrast-slider" type="range" min="-20" max="40" step="5" value="5" />
-        </div>
-        <label class="check-row">
-          <input id="chk-autocrop" type="checkbox" checked />
-          <span>Tự động cắt gọn phần nền trống thừa khi tải file</span>
-        </label>
-
-        <div style="margin-top:14px;">
-          <button id="btn-download" class="btn btn-primary" disabled>⬇️ TẢI FILE PNG NỀN TRONG SUỐT</button>
-        </div>
-
-        <div class="tip">
-          <strong>Mẹo tách ảnh khó (như tô tôm có góc màu):</strong><br />
-          1. Chọn <strong>Đũa thần Xóa (1)</strong> bấm vào nền trắng, bấm tiếp vào góc xanh &amp; góc cam.<br />
-          2. Đổi <strong>Nền soi sang Đen</strong>, kéo <strong>Thu gọn viền = 1px</strong> để sạch viền trắng.<br />
-          3. Nếu thân tôm bị lẹm, bấm <strong>Cọ Giữ lại (3)</strong> tô lại là xong!
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // TRẠNG THÁI & TIỆN ÍCH CHUNG
+    // =========================================================================
+    let activeTab = "tab-vector";
+    let vSourceImg = null;
+    let vMode = "bw";
+    let vLastSvg = "";
+    let vTimer = null;
+
+    let eSourceImg = null;
+    let eScale = 2;
+    let eExtraSeeds = [];
+    let eLastCanvas = null;
+    let eLastCropOffset = { offsetX: 0, offsetY: 0, fullW: 1, fullH: 1 };
+    let eTimer = null;
+
     const $ = (id) => document.getElementById(id);
 
-    // =========================================================================
-    // TRẠNG THÁI ỨNG DỤNG
-    // =========================================================================
-    let imgW = 0, imgH = 0;
-    let origImageData = null;      // Pixel gốc không bao giờ bị sửa
-    let enhancedImageData = null;  // Pixel gốc sau khi áp làm nét kênh sáng
-    let origAlpha = null;          // Alpha gốc của ảnh
-    let maskData = null;           // Mặt nạ cắt nền (0 = xóa, 255 = giữ)
-    let historyStack = [];         // Lưu tối đa 25 bước Undo
-    const MAX_HISTORY = 25;
+    function debounce(fn, delay, timerSetter) {
+      return (...args) => {
+        clearTimeout(timerSetter());
+        const t = setTimeout(() => fn(...args), delay);
+        timerSetter(t);
+      };
+    }
 
-    let currentTool = "wand-erase";
-    let spacePressed = false;
-    let zoom = 1;
-    let exportScale = 1;
-
-    let isPointerDown = false;
-    let lastPt = null;
-    let panStart = null;
-    let isComparing = false;
-
-    const canvas = $("main-canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    const stageWrap = $("stage-wrap");
-    const brushCursor = $("brush-cursor");
-
-    // =========================================================================
-    // NẠP ẢNH (CTRL+V, KÉO THẢ, CHỌN FILE)
-    // =========================================================================
-    function loadImageFile(file) {
+    function loadFileToImage(file, callback) {
       if (!file || !file.type.startsWith("image/")) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
-        img.onload = () => initWorkspace(img);
+        img.onload = () => callback(img, ev.target.result);
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function initWorkspace(img) {
-      // Giới hạn cạnh làm việc tối đa 2200px để tô cọ luôn mượt
-      let w = img.naturalWidth;
-      let h = img.naturalHeight;
-      const maxWork = 2200;
-      if (Math.max(w, h) > maxWork) {
-        const r = maxWork / Math.max(w, h);
-        w = Math.round(w * r);
-        h = Math.round(h * r);
-      }
-
-      imgW = w;
-      imgH = h;
-      canvas.width = w;
-      canvas.height = h;
-      canvas.style.display = "block";
-      $("placeholder").style.display = "none";
-
-      const tmp = document.createElement("canvas");
-      tmp.width = w;
-      tmp.height = h;
-      const tctx = tmp.getContext("2d", { willReadFrequently: true });
-      tctx.drawImage(img, 0, 0, w, h);
-      origImageData = tctx.getImageData(0, 0, w, h);
-
-      const total = w * h;
-      origAlpha = new Uint8Array(total);
-      maskData = new Uint8Array(total);
-      for (let i = 0; i < total; i++) {
-        const a = origImageData.data[i * 4 + 3];
-        origAlpha[i] = a;
-        maskData[i] = a;
-      }
-
-      historyStack = [];
-      pushHistory(); // Bước 0: ảnh nguyên bản
-
-      // Tự động căn zoom vừa khung nhìn
-      const availW = stageWrap.clientWidth - 40;
-      const availH = stageWrap.clientHeight - 40;
-      const fitZoom = Math.min(availW / w, availH / h, 2.0);
-      setZoom(Math.max(0.5, Math.round(fitZoom * 10) / 10));
-
-      // Bật các nút
-      ["btn-auto-bg", "btn-reset-mask", "btn-compare", "btn-download"].forEach(
-        (id) => ($(id).disabled = false)
-      );
-
-      // Tự động chạy 1 lượt tách viền ngoài an toàn ngay khi nạp ảnh
-      autoRemoveOuterBorder(true);
-      rebuildEnhancedData();
-      renderDisplay(true);
-      updateStatus(`Đã nạp ảnh ${w}×${h} px · Hãy dùng Đũa thần (1) hoặc Cọ Xóa (2) / Cọ Giữ lại (3) để tinh chỉnh.`);
-    }
-
-    function pushHistory() {
-      if (!maskData) return;
-      historyStack.push(new Uint8Array(maskData));
-      if (historyStack.length > MAX_HISTORY) historyStack.shift();
-      $("btn-undo").disabled = historyStack.length <= 1;
-    }
-
-    function undo() {
-      if (historyStack.length <= 1) return;
-      historyStack.pop();
-      maskData = new Uint8Array(historyStack[historyStack.length - 1]);
-      $("btn-undo").disabled = historyStack.length <= 1;
-      renderDisplay(true);
-      updateStatus("Đã hoàn tác bước vừa rồi.");
-    }
-
-    function updateStatus(msg) {
-      const el = $("status-bar");
-      el.className = "status ok";
-      el.textContent = "✅ " + msg;
-    }
-
-    // =========================================================================
-    // THUẬT TOÁN TÁCH NỀN & XỬ LÝ MẶT NẠ
-    // =========================================================================
-    function floodFillFromSeed(startX, startY, tolerance, modeErase) {
-      if (!origImageData || !maskData) return false;
-      const sx = Math.max(0, Math.min(imgW - 1, Math.floor(startX)));
-      const sy = Math.max(0, Math.min(imgH - 1, Math.floor(startY)));
-      const sIdx = sy * imgW + sx;
-
-      if (modeErase && maskData[sIdx] === 0) return false;
-      if (!modeErase && maskData[sIdx] === origAlpha[sIdx]) return false;
-
-      const data = origImageData.data;
-      const sp = sIdx * 4;
-      const sr = data[sp], sg = data[sp + 1], sb = data[sp + 2];
-      const tolSq = tolerance * tolerance * 3;
-
-      const total = imgW * imgH;
-      const visited = new Uint8Array(total);
-      const queue = new Int32Array(total);
-      let head = 0, tail = 0;
-
-      visited[sIdx] = 1;
-      queue[tail++] = sIdx;
-      let changed = 0;
-
-      while (head < tail) {
-        const cur = queue[head++];
-        const targetAlpha = modeErase ? 0 : origAlpha[cur];
-        if (maskData[cur] !== targetAlpha) {
-          maskData[cur] = targetAlpha;
-          changed++;
-        }
-
-        const cx = cur % imgW;
-        const cy = (cur - cx) / imgW;
-
-        const checkNeighbor = (nx, ny) => {
-          const nIdx = ny * imgW + nx;
-          if (visited[nIdx]) return;
-          if (modeErase && maskData[nIdx] === 0) return;
-          const np = nIdx * 4;
-          const dr = data[np] - sr;
-          const dg = data[np + 1] - sg;
-          const db = data[np + 2] - sb;
-          if (dr * dr + dg * dg + db * db <= tolSq) {
-            visited[nIdx] = 1;
-            queue[tail++] = nIdx;
-          }
-        };
-
-        if (cx > 0) checkNeighbor(cx - 1, cy);
-        if (cx < imgW - 1) checkNeighbor(cx + 1, cy);
-        if (cy > 0) checkNeighbor(cx, cy - 1);
-        if (cy < imgH - 1) checkNeighbor(cx, cy + 1);
-      }
-
-      return changed > 0;
-    }
-
-    function autoRemoveOuterBorder(silent = false) {
-      if (!origImageData) return;
-      const tol = parseInt($("tol-slider").value, 10);
-      const corners = [
-        [0, 0],
-        [imgW - 1, 0],
-        [0, imgH - 1],
-        [imgW - 1, imgH - 1],
-      ];
-      let anyChanged = false;
-      for (const [cx, cy] of corners) {
-        if (floodFillFromSeed(cx, cy, tol, true)) anyChanged = true;
-      }
-      if (anyChanged) {
-        pushHistory();
-        if (!silent) {
-          renderDisplay(true);
-          updateStatus("Đã tách nền từ 4 góc viền ngoài (không làm thủng bên trong vật thể).");
-        }
-      }
-    }
-
-    // Vẽ cọ mượt (nội suy liên tục giữa 2 điểm)
-    function paintStroke(p1, p2, modeErase) {
-      const diameter = parseInt($("size-slider").value, 10);
-      const r = Math.max(1, diameter / 2);
-      const softness = parseInt($("soft-slider").value, 10) / 100;
-      const innerR = r * (1 - softness);
-
-      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      const step = Math.max(1, r * 0.25);
-      const steps = Math.max(1, Math.ceil(dist / step));
-
-      for (let s = 0; s <= steps; s++) {
-        const t = steps === 0 ? 1 : s / steps;
-        const cx = p1.x + (p2.x - p1.x) * t;
-        const cy = p1.y + (p2.y - p1.y) * t;
-
-        const x0 = Math.max(0, Math.floor(cx - r));
-        const x1 = Math.min(imgW - 1, Math.ceil(cx + r));
-        const y0 = Math.max(0, Math.floor(cy - r));
-        const y1 = Math.min(imgH - 1, Math.ceil(cy + r));
-
-        for (let y = y0; y <= y1; y++) {
-          const dy = y - cy;
-          const row = y * imgW;
-          for (let x = x0; x <= x1; x++) {
-            const dx = x - cx;
-            const d = Math.hypot(dx, dy);
-            if (d > r) continue;
-
-            let strength = 1;
-            if (softness > 0 && d > innerR) {
-              const u = (d - innerR) / (r - innerR);
-              const smooth = u * u * (3 - 2 * u);
-              strength = 1 - smooth;
-            }
-
-            const idx = row + x;
-            if (modeErase) {
-              const target = Math.round(255 * (1 - strength));
-              if (target < maskData[idx]) maskData[idx] = target;
-            } else {
-              const target = Math.round(origAlpha[idx] * strength);
-              if (target > maskData[idx]) maskData[idx] = target;
-            }
-          }
-        }
-      }
-    }
-
-    // Xử lý thu gọn viền (Choke) + làm mượt mép (Feather) không phá hủy mask gốc
-    function getProcessedMask() {
-      const choke = parseInt($("choke-slider").value, 10);
-      const feather = parseInt($("feather-slider").value, 10);
-      let cur = new Uint8Array(maskData);
-
-      // Thu gọn viền cắt (Erosion 3x3) để khử sạch viền trắng bám mép
-      for (let p = 0; p < choke; p++) {
-        const next = new Uint8Array(cur);
-        for (let y = 1; y < imgH - 1; y++) {
-          const row = y * imgW;
-          for (let x = 1; x < imgW - 1; x++) {
-            const i = row + x;
-            if (cur[i] === 0) continue;
-            const m = Math.min(
-              cur[i],
-              cur[i - 1], cur[i + 1],
-              cur[i - imgW], cur[i + imgW],
-              cur[i - imgW - 1], cur[i - imgW + 1],
-              cur[i + imgW - 1], cur[i + imgW + 1]
-            );
-            next[i] = m;
-          }
-        }
-        cur = next;
-      }
-
-      // Làm mượt mép cắt (Blur nhẹ trên kênh alpha)
-      for (let p = 0; p < feather; p++) {
-        const next = new Uint8Array(cur);
-        for (let y = 1; y < imgH - 1; y++) {
-          const row = y * imgW;
-          for (let x = 1; x < imgW - 1; x++) {
-            const i = row + x;
-            // Chỉ làm mượt vùng biên có giao thoa trong suốt
-            if (
-              cur[i] === cur[i - 1] &&
-              cur[i] === cur[i + 1] &&
-              cur[i] === cur[i - imgW] &&
-              cur[i] === cur[i + imgW]
-            ) continue;
-            next[i] = (
-              cur[i] * 4 +
-              cur[i - 1] + cur[i + 1] + cur[i - imgW] + cur[i + imgW]
-            ) >> 3;
-          }
-        }
-        cur = next;
-      }
-
-      return cur;
-    }
-
-    // =========================================================================
-    // LÀM NÉT KÊNH SÁNG (LUMINANCE-ONLY SHARPEN + HALO GUARD)
-    // =========================================================================
-    function applyLuminanceEnhance(srcImageData, sharpAmount, contrastVal) {
-      const w = srcImageData.width;
-      const h = srcImageData.height;
-      const src = srcImageData.data;
-      const out = new ImageData(new Uint8ClampedArray(src), w, h);
-      const dst = out.data;
-      const total = w * h;
-
-      // 1. Tương phản nhẹ
-      if (contrastVal !== 0) {
-        const factor = (259 * (contrastVal + 255)) / (255 * (259 - contrastVal));
-        for (let i = 0; i < dst.length; i += 4) {
-          dst[i] = Math.max(0, Math.min(255, factor * (dst[i] - 128) + 128));
-          dst[i + 1] = Math.max(0, Math.min(255, factor * (dst[i + 1] - 128) + 128));
-          dst[i + 2] = Math.max(0, Math.min(255, factor * (dst[i + 2] - 128) + 128));
-        }
-      }
-
-      // 2. Làm nét riêng kênh sáng Y (không làm lệch/bệt màu RGB)
-      if (sharpAmount > 0) {
-        const lum = new Float32Array(total);
-        for (let i = 0; i < total; i++) {
-          const p = i * 4;
-          lum[i] = 0.299 * dst[p] + 0.587 * dst[p + 1] + 0.114 * dst[p + 2];
-        }
-
-        // Gaussian blur 3x3 tách chiều ngang/dọc trên kênh Y
-        const tmp = new Float32Array(total);
-        const blur = new Float32Array(total);
-        for (let y = 0; y < h; y++) {
-          const row = y * w;
-          for (let x = 0; x < w; x++) {
-            const xL = x > 0 ? x - 1 : 0;
-            const xR = x < w - 1 ? x + 1 : w - 1;
-            tmp[row + x] = (lum[row + xL] + lum[row + x] * 2 + lum[row + xR]) * 0.25;
-          }
-        }
-        for (let y = 0; y < h; y++) {
-          const yU = y > 0 ? y - 1 : 0;
-          const yD = y < h - 1 ? y + 1 : h - 1;
-          for (let x = 0; x < w; x++) {
-            blur[y * w + x] = (tmp[yU * w + x] + tmp[y * w + x] * 2 + tmp[yD * w + x]) * 0.25;
-          }
-        }
-
-        const noiseGuard = 3.5; // Không khuếch đại nhiễu hạt mịn
-        const haloClamp = 42;   // Chống viền trắng gắt quanh vật thể
-        for (let i = 0; i < total; i++) {
-          const diff = lum[i] - blur[i];
-          if (Math.abs(diff) < noiseGuard) continue;
-          let delta = diff * sharpAmount;
-          if (delta > haloClamp) delta = haloClamp;
-          else if (delta < -haloClamp) delta = -haloClamp;
-
-          const p = i * 4;
-          dst[p] = Math.max(0, Math.min(255, dst[p] + delta));
-          dst[p + 1] = Math.max(0, Math.min(255, dst[p + 1] + delta));
-          dst[p + 2] = Math.max(0, Math.min(255, dst[p + 2] + delta));
-        }
-      }
-
-      return out;
-    }
-
-    function rebuildEnhancedData() {
-      if (!origImageData) return;
-      const sharp = parseFloat($("sharp-slider").value);
-      const contrast = parseInt($("contrast-slider").value, 10);
-      enhancedImageData = applyLuminanceEnhance(origImageData, sharp, contrast);
-    }
-
-    function renderDisplay(applyEdgeEffects = true) {
-      if (!origImageData || !maskData) return;
-
-      if (isComparing) {
-        ctx.putImageData(origImageData, 0, 0);
-        return;
-      }
-
-      const src = (enhancedImageData || origImageData).data;
-      const finalMask = applyEdgeEffects ? getProcessedMask() : maskData;
-      const frame = ctx.createImageData(imgW, imgH);
-      const dst = frame.data;
-
-      for (let i = 0; i < imgW * imgH; i++) {
-        const p = i * 4;
-        dst[p] = src[p];
-        dst[p + 1] = src[p + 1];
-        dst[p + 2] = src[p + 2];
-        dst[p + 3] = finalMask[i];
-      }
-      ctx.putImageData(frame, 0, 0);
-    }
-
-    // =========================================================================
-    // ZOOM, TỌA ĐỘ & TƯƠNG TÁC CHUỘT
-    // =========================================================================
-    function setZoom(newZoom) {
-      zoom = Math.max(0.5, Math.min(4, newZoom));
-      $("zoom-slider").value = Math.round(zoom * 100);
-      $("zoom-val").textContent = Math.round(zoom * 100) + "%";
-      if (imgW > 0) {
-        canvas.style.width = Math.round(imgW * zoom) + "px";
-        canvas.style.height = Math.round(imgH * zoom) + "px";
-      }
-    }
-
-    function getImagePoint(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: ((e.clientX - rect.left) * imgW) / rect.width,
-        y: ((e.clientY - rect.top) * imgH) / rect.height,
-      };
-    }
-
-    function updateCursorStyle() {
-      canvas.className = "";
-      if (spacePressed || currentTool === "pan") {
-        canvas.classList.add(isPointerDown ? "cursor-grabbing" : "cursor-grab");
-        brushCursor.style.display = "none";
-      } else if (currentTool === "brush-erase" || currentTool === "brush-keep") {
-        canvas.classList.add("cursor-none");
-      } else {
-        canvas.classList.add("cursor-cross");
-        brushCursor.style.display = "none";
-      }
-    }
-
-    function updateBrushRing(e) {
-      if (spacePressed || (currentTool !== "brush-erase" && currentTool !== "brush-keep")) {
-        brushCursor.style.display = "none";
-        return;
-      }
-      const rect = canvas.getBoundingClientRect();
-      if (
-        e.clientX < rect.left || e.clientX > rect.right ||
-        e.clientY < rect.top || e.clientY > rect.bottom
-      ) {
-        brushCursor.style.display = "none";
-        return;
-      }
-      const sizePx = parseInt($("size-slider").value, 10) * (rect.width / imgW);
-      brushCursor.style.display = "block";
-      brushCursor.style.width = Math.max(6, sizePx) + "px";
-      brushCursor.style.height = Math.max(6, sizePx) + "px";
-      brushCursor.style.left = e.clientX + "px";
-      brushCursor.style.top = e.clientY + "px";
-      brushCursor.style.border =
-        currentTool === "brush-erase"
-          ? "2px solid #dc2626"
-          : "2px solid #16a34a";
-      brushCursor.style.background =
-        currentTool === "brush-erase"
-          ? "rgba(220, 38, 38, 0.14)"
-          : "rgba(22, 163, 74, 0.16)";
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!origImageData) return;
-      canvas.setPointerCapture(e.pointerId);
-      isPointerDown = true;
-
-      if (spacePressed || currentTool === "pan") {
-        panStart = {
-          x: e.clientX,
-          y: e.clientY,
-          scrollL: stageWrap.scrollLeft,
-          scrollT: stageWrap.scrollTop,
-        };
-        updateCursorStyle();
-        return;
-      }
-
-      const pt = getImagePoint(e);
-
-      if (currentTool === "wand-erase" || currentTool === "wand-keep") {
-        const tol = parseInt($("tol-slider").value, 10);
-        const ok = floodFillFromSeed(pt.x, pt.y, tol, currentTool === "wand-erase");
-        if (ok) {
-          pushHistory();
-          renderDisplay(true);
-          updateStatus(
-            currentTool === "wand-erase"
-              ? "Đã xóa mảng màu vừa chọn (Ctrl + Z nếu muốn quay lại)."
-              : "Đã khôi phục mảng màu vừa chọn."
-          );
-        }
-        isPointerDown = false;
-        return;
-      }
-
-      if (currentTool === "brush-erase" || currentTool === "brush-keep") {
-        lastPt = pt;
-        paintStroke(pt, pt, currentTool === "brush-erase");
-        renderDisplay(false);
-      }
-    });
-
-    canvas.addEventListener("pointermove", (e) => {
-      updateBrushRing(e);
-      if (!isPointerDown) return;
-
-      if (panStart) {
-        stageWrap.scrollLeft = panStart.scrollL - (e.clientX - panStart.x);
-        stageWrap.scrollTop = panStart.scrollT - (e.clientY - panStart.y);
-        return;
-      }
-
-      if (lastPt && (currentTool === "brush-erase" || currentTool === "brush-keep")) {
-        const pt = getImagePoint(e);
-        paintStroke(lastPt, pt, currentTool === "brush-erase");
-        lastPt = pt;
-        renderDisplay(false);
-      }
-    });
-
-    const endStroke = () => {
-      if (!isPointerDown) return;
-      isPointerDown = false;
-      if (panStart) {
-        panStart = null;
-        updateCursorStyle();
-        return;
-      }
-      if (lastPt) {
-        lastPt = null;
-        pushHistory();
-        renderDisplay(true);
-      }
-    };
-    canvas.addEventListener("pointerup", endStroke);
-    canvas.addEventListener("pointercancel", endStroke);
-    canvas.addEventListener("pointerleave", () => {
-      brushCursor.style.display = "none";
-    });
-
-    // Zoom bằng Ctrl + cuộn chuột trên vùng ảnh
-    stageWrap.addEventListener(
-      "wheel",
-      (e) => {
-        if (!origImageData) return;
-        if (e.ctrlKey) {
-          e.preventDefault();
-          const delta = e.deltaY < 0 ? 0.2 : -0.2;
-          setZoom(zoom + delta);
-        }
-      },
-      { passive: false }
-    );
-
-    // =========================================================================
-    // SỰ KIỆN GIAO DIỆN & PHÍM TẮT
-    // =========================================================================
-    function selectTool(tool) {
-      currentTool = tool;
-      document.querySelectorAll(".tool-btn").forEach((b) => {
-        b.classList.remove("active-erase", "active-keep", "active-pan");
-        if (b.dataset.tool === tool) {
-          if (tool.includes("erase")) b.classList.add("active-erase");
-          else if (tool.includes("keep")) b.classList.add("active-keep");
-          else b.classList.add("active-pan");
-        }
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === activeTab));
       });
-
-      const isWand = tool.startsWith("wand");
-      const isBrush = tool.startsWith("brush");
-      $("wand-options").style.display = isWand ? "block" : "none";
-      $("brush-options").style.display = isBrush ? "block" : "none";
-      updateCursorStyle();
-    }
-
-    document.querySelectorAll(".tool-btn").forEach((btn) => {
-      btn.addEventListener("click", () => selectTool(btn.dataset.tool));
-    });
-
-    document.querySelectorAll(".bg-dot").forEach((dot) => {
-      dot.addEventListener("click", () => {
-        document.querySelectorAll(".bg-dot").forEach((d) => d.classList.remove("active"));
-        dot.classList.add("active");
-        stageWrap.className = "stage-wrap " + dot.dataset.bg;
-      });
-    });
-
-    document.querySelectorAll("#scale-pills .pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        exportScale = parseInt(pill.dataset.scale, 10);
-        document.querySelectorAll("#scale-pills .pill").forEach((p) => p.classList.toggle("active", p === pill));
-      });
-    });
-
-    $("zoom-slider").addEventListener("input", () => setZoom(parseInt($("zoom-slider").value, 10) / 100));
-    $("tol-slider").addEventListener("input", () => ($("tol-val").textContent = $("tol-slider").value));
-    $("size-slider").addEventListener("input", () => ($("size-val").textContent = $("size-slider").value + " px"));
-    $("soft-slider").addEventListener("input", () => ($("soft-val").textContent = $("soft-slider").value + "%"));
-
-    $("choke-slider").addEventListener("input", () => {
-      $("choke-val").textContent = $("choke-slider").value + " px";
-      renderDisplay(true);
-    });
-    $("feather-slider").addEventListener("input", () => {
-      $("feather-val").textContent = $("feather-slider").value;
-      renderDisplay(true);
-    });
-
-    const onEnhanceChange = () => {
-      $("sharp-val").textContent = $("sharp-slider").value;
-      $("contrast-val").textContent = $("contrast-slider").value;
-      rebuildEnhancedData();
-      renderDisplay(true);
-    };
-    $("sharp-slider").addEventListener("input", onEnhanceChange);
-    $("contrast-slider").addEventListener("input", onEnhanceChange);
-
-    $("btn-undo").addEventListener("click", undo);
-    $("btn-auto-bg").addEventListener("click", () => autoRemoveOuterBorder(false));
-    $("btn-reset-mask").addEventListener("click", () => {
-      if (!origAlpha) return;
-      maskData = new Uint8Array(origAlpha);
-      pushHistory();
-      renderDisplay(true);
-      updateStatus("Đã khôi phục toàn bộ ảnh gốc.");
-    });
-
-    // Giữ xem ảnh gốc
-    const startCompare = () => {
-      if (!origImageData) return;
-      isComparing = true;
-      renderDisplay(false);
-    };
-    const endCompare = () => {
-      if (!isComparing) return;
-      isComparing = false;
-      renderDisplay(true);
-    };
-    $("btn-compare").addEventListener("mousedown", startCompare);
-    $("btn-compare").addEventListener("mouseup", endCompare);
-    $("btn-compare").addEventListener("mouseleave", endCompare);
-    $("btn-compare").addEventListener("touchstart", startCompare);
-    $("btn-compare").addEventListener("touchend", endCompare);
-
-    // Dropzone & Paste
-    const dropzone = $("dropzone");
-    const fileInput = $("file-input");
-    dropzone.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files[0]) loadImageFile(e.target.files[0]);
-      fileInput.value = "";
-    });
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-      if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
     });
 
     window.addEventListener("paste", (e) => {
@@ -1196,134 +610,1324 @@
       if (!items) return;
       for (const item of items) {
         if (item.type.startsWith("image/")) {
-          loadImageFile(item.getAsFile());
+          const file = item.getAsFile();
+          if (activeTab === "tab-vector") loadFileToImage(file, setVectorSource);
+          else loadFileToImage(file, setEnhanceSource);
           e.preventDefault();
           break;
         }
       }
     });
 
-    // Phím tắt tiện dụng
-    window.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    function setupDropzone(dropEl, fileInput, onLoad) {
+      dropEl.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files[0]) loadFileToImage(e.target.files[0], onLoad);
+        fileInput.value = "";
+      });
+      dropEl.addEventListener("dragover", (e) => {
         e.preventDefault();
-        undo();
-        return;
-      }
-      if (e.code === "Space" && !spacePressed) {
+        dropEl.classList.add("dragover");
+      });
+      dropEl.addEventListener("dragleave", () => dropEl.classList.remove("dragover"));
+      dropEl.addEventListener("drop", (e) => {
         e.preventDefault();
-        spacePressed = true;
-        updateCursorStyle();
-        return;
+        dropEl.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) loadFileToImage(e.dataTransfer.files[0], onLoad);
+      });
+    }
+
+    function createCanvasFromImage(img, targetW, targetH, bgColor = null) {
+      const c = document.createElement("canvas");
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      if (bgColor) {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, targetW, targetH);
       }
-      if (e.key === "1") selectTool("wand-erase");
-      else if (e.key === "2") selectTool("brush-erase");
-      else if (e.key === "3") selectTool("brush-keep");
-      else if (e.key === "4") selectTool("wand-keep");
-      else if (e.key === "[") {
-        const s = $("size-slider");
-        s.value = Math.max(2, parseInt(s.value, 10) - 4);
-        $("size-val").textContent = s.value + " px";
-      } else if (e.key === "]") {
-        const s = $("size-slider");
-        s.value = Math.min(120, parseInt(s.value, 10) + 4);
-        $("size-val").textContent = s.value + " px";
-      }
-    });
-    window.addEventListener("keyup", (e) => {
-      if (e.code === "Space") {
-        spacePressed = false;
-        panStart = null;
-        updateCursorStyle();
-      }
-    });
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      return c;
+    }
 
     // =========================================================================
-    // XUẤT FILE PNG (CẮT GỌN + PHÓNG TO MƯỢT + LÀM NÉT HẬU KỲ)
+    // LÕI VECTOR V3: ANTI-STAIRCASE TEXT ENGINE
+    // (Gaussian SDF -> Sub-pixel Marching Squares -> Resample -> Dual-Scale
+    //  Corner Prominence -> Corner-Pinned Taubin -> Clamped Cubic Bezier)
     // =========================================================================
-    $("btn-download").addEventListener("click", () => {
-      if (!origImageData) return;
-
-      // 1. Tạo canvas kết quả ở kích thước làm việc
-      const outC = document.createElement("canvas");
-      outC.width = imgW;
-      outC.height = imgH;
-      const octx = outC.getContext("2d", { willReadFrequently: true });
-      const finalMask = getProcessedMask();
-      const src = (enhancedImageData || origImageData).data;
-      const frame = octx.createImageData(imgW, imgH);
-      for (let i = 0; i < imgW * imgH; i++) {
-        const p = i * 4;
-        frame.data[p] = src[p];
-        frame.data[p + 1] = src[p + 1];
-        frame.data[p + 2] = src[p + 2];
-        frame.data[p + 3] = finalMask[i];
+    function gaussianBlurSigma(src, w, h, sigma) {
+      if (sigma < 0.35) return src;
+      const radius = Math.max(1, Math.min(18, Math.ceil(sigma * 2.3)));
+      const size = radius * 2 + 1;
+      const kernel = new Float32Array(size);
+      const inv2s2 = 1 / (2 * sigma * sigma);
+      let sum = 0;
+      for (let i = -radius; i <= radius; i++) {
+        const val = Math.exp(-(i * i) * inv2s2);
+        kernel[i + radius] = val;
+        sum += val;
       }
-      octx.putImageData(frame, 0, 0);
+      for (let i = 0; i < size; i++) kernel[i] /= sum;
 
-      // 2. Cắt gọn phần viền trong suốt thừa
-      let workC = outC;
-      if ($("chk-autocrop").checked) {
-        let minX = imgW, minY = imgH, maxX = -1, maxY = -1;
-        for (let y = 0; y < imgH; y++) {
-          for (let x = 0; x < imgW; x++) {
-            if (finalMask[y * imgW + x] > 10) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
+      const tmp = new Float32Array(w * h);
+      const dst = new Float32Array(w * h);
+
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          for (let k = -radius; k <= radius; k++) {
+            const xx = x + k < 0 ? 0 : x + k >= w ? w - 1 : x + k;
+            acc += src[row + xx] * kernel[k + radius];
+          }
+          tmp[row + x] = acc;
+        }
+      }
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          for (let k = -radius; k <= radius; k++) {
+            const yy = y + k < 0 ? 0 : y + k >= h ? h - 1 : y + k;
+            acc += tmp[yy * w + x] * kernel[k + radius];
+          }
+          dst[y * w + x] = acc;
+        }
+      }
+      return dst;
+    }
+
+    function extractSubpixelContours(field, w, h, iso, minArea) {
+      const pad = 2;
+      const pw = w + pad * 2;
+      const ph = h + pad * 2;
+      const grid = new Float32Array(pw * ph);
+      grid.fill(255);
+      for (let y = 0; y < h; y++) {
+        const srcRow = y * w;
+        const dstRow = (y + pad) * pw + pad;
+        for (let x = 0; x < w; x++) grid[dstRow + x] = field[srcRow + x];
+      }
+
+      const clampT = (a, b) => {
+        const denom = b - a;
+        if (Math.abs(denom) < 1e-6) return 0.5;
+        const t = (iso - a) / denom;
+        return t < 0.002 ? 0.002 : t > 0.998 ? 0.998 : t;
+      };
+
+      const nextEdge = new Map();
+
+      const edgeInfo = (x, y, edge, vTL, vTR, vBR, vBL) => {
+        if (edge === 0) return { key: (y * pw + x) * 2, x: x + clampT(vTL, vTR), y };
+        if (edge === 1) return { key: (y * pw + (x + 1)) * 2 + 1, x: x + 1, y: y + clampT(vTR, vBR) };
+        if (edge === 2) return { key: ((y + 1) * pw + x) * 2, x: x + clampT(vBL, vBR), y: y + 1 };
+        return { key: (y * pw + x) * 2 + 1, x, y: y + clampT(vTL, vBL) };
+      };
+
+      const addSeg = (x, y, eFrom, eTo, vTL, vTR, vBR, vBL) => {
+        const a = edgeInfo(x, y, eFrom, vTL, vTR, vBR, vBL);
+        const b = edgeInfo(x, y, eTo, vTL, vTR, vBR, vBL);
+        nextEdge.set(a.key, { toKey: b.key, x: a.x - pad, y: a.y - pad });
+      };
+
+      for (let y = 0; y < ph - 1; y++) {
+        const r0 = y * pw;
+        const r1 = (y + 1) * pw;
+        for (let x = 0; x < pw - 1; x++) {
+          const vTL = grid[r0 + x];
+          const vTR = grid[r0 + x + 1];
+          const vBR = grid[r1 + x + 1];
+          const vBL = grid[r1 + x];
+
+          const mask =
+            (vTL < iso ? 1 : 0) |
+            (vTR < iso ? 2 : 0) |
+            (vBR < iso ? 4 : 0) |
+            (vBL < iso ? 8 : 0);
+
+          if (mask === 0 || mask === 15) continue;
+
+          switch (mask) {
+            case 1: addSeg(x, y, 0, 3, vTL, vTR, vBR, vBL); break;
+            case 2: addSeg(x, y, 1, 0, vTL, vTR, vBR, vBL); break;
+            case 3: addSeg(x, y, 1, 3, vTL, vTR, vBR, vBL); break;
+            case 4: addSeg(x, y, 2, 1, vTL, vTR, vBR, vBL); break;
+            case 5:
+              if ((vTL + vTR + vBR + vBL) * 0.25 < iso) {
+                addSeg(x, y, 2, 3, vTL, vTR, vBR, vBL);
+                addSeg(x, y, 0, 1, vTL, vTR, vBR, vBL);
+              } else {
+                addSeg(x, y, 0, 3, vTL, vTR, vBR, vBL);
+                addSeg(x, y, 2, 1, vTL, vTR, vBR, vBL);
+              }
+              break;
+            case 6: addSeg(x, y, 2, 0, vTL, vTR, vBR, vBL); break;
+            case 7: addSeg(x, y, 2, 3, vTL, vTR, vBR, vBL); break;
+            case 8: addSeg(x, y, 3, 2, vTL, vTR, vBR, vBL); break;
+            case 9: addSeg(x, y, 0, 2, vTL, vTR, vBR, vBL); break;
+            case 10:
+              if ((vTL + vTR + vBR + vBL) * 0.25 < iso) {
+                addSeg(x, y, 1, 2, vTL, vTR, vBR, vBL);
+                addSeg(x, y, 3, 0, vTL, vTR, vBR, vBL);
+              } else {
+                addSeg(x, y, 1, 0, vTL, vTR, vBR, vBL);
+                addSeg(x, y, 3, 2, vTL, vTR, vBR, vBL);
+              }
+              break;
+            case 11: addSeg(x, y, 1, 2, vTL, vTR, vBR, vBL); break;
+            case 12: addSeg(x, y, 3, 1, vTL, vTR, vBR, vBL); break;
+            case 13: addSeg(x, y, 0, 1, vTL, vTR, vBR, vBL); break;
+            case 14: addSeg(x, y, 3, 0, vTL, vTR, vBR, vBL); break;
+          }
+        }
+      }
+
+      const visited = new Set();
+      const loops = [];
+
+      for (const startKey of nextEdge.keys()) {
+        if (visited.has(startKey)) continue;
+        const pts = [];
+        let curKey = startKey;
+        while (curKey !== undefined && !visited.has(curKey)) {
+          visited.add(curKey);
+          const item = nextEdge.get(curKey);
+          if (!item) break;
+          pts.push({ x: item.x, y: item.y });
+          curKey = item.toKey;
+          if (curKey === startKey) break;
+        }
+        if (pts.length < 4) continue;
+
+        let area2 = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const q = pts[(i + 1) % pts.length];
+          area2 += p.x * q.y - q.x * p.y;
+        }
+        if (Math.abs(area2) * 0.5 >= minArea) {
+          loops.push(pts);
+        }
+      }
+      return loops;
+    }
+
+    // Toán học vector & khớp đường cong Bézier bậc 3
+    const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+    const vAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+    const vScale = (a, s) => ({ x: a.x * s, y: a.y * s });
+    const vDot = (a, b) => a.x * b.x + a.y * b.y;
+    const vDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const vNorm = (v) => {
+      const len = Math.hypot(v.x, v.y);
+      return len > 1e-8 ? { x: v.x / len, y: v.y / len } : { x: 1, y: 0 };
+    };
+
+    function pointToSegDist(p, a, b) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-6) return vDist(p, a);
+      return Math.abs(dy * p.x - dx * p.y + b.x * a.y - b.y * a.x) / len;
+    }
+
+    function maxPerpDistance(pts, first, last) {
+      const a = pts[first];
+      const b = pts[last];
+      let maxD = 0;
+      for (let i = first + 1; i < last; i++) {
+        const d = pointToSegDist(pts[i], a, b);
+        if (d > maxD) maxD = d;
+      }
+      return maxD;
+    }
+
+    function evalCubic(b, t) {
+      const mt = 1 - t;
+      const mt2 = mt * mt;
+      const t2 = t * t;
+      return {
+        x: mt2 * mt * b[0].x + 3 * mt2 * t * b[1].x + 3 * mt * t2 * b[2].x + t2 * t * b[3].x,
+        y: mt2 * mt * b[0].y + 3 * mt2 * t * b[1].y + 3 * mt * t2 * b[2].y + t2 * t * b[3].y,
+      };
+    }
+
+    function generateBezier(pts, first, last, u, tHat1, tHat2) {
+      const p0 = pts[first];
+      const p3 = pts[last];
+      let c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
+      const n = last - first + 1;
+
+      for (let i = 0; i < n; i++) {
+        const t = u[i];
+        const mt = 1 - t;
+        const b0 = mt * mt * mt;
+        const b1 = 3 * t * mt * mt;
+        const b2 = 3 * t * t * mt;
+        const b3 = t * t * t;
+
+        const a1 = vScale(tHat1, b1);
+        const a2 = vScale(tHat2, b2);
+        c00 += vDot(a1, a1);
+        c01 += vDot(a1, a2);
+        c11 += vDot(a2, a2);
+
+        const tmp = vSub(
+          pts[first + i],
+          vAdd(vScale(p0, b0 + b1), vScale(p3, b2 + b3))
+        );
+        x0 += vDot(a1, tmp);
+        x1 += vDot(a2, tmp);
+      }
+
+      const det = c00 * c11 - c01 * c01;
+      let alphaL = Math.abs(det) > 1e-8 ? (x0 * c11 - x1 * c01) / det : 0;
+      let alphaR = Math.abs(det) > 1e-8 ? (c00 * x1 - c01 * x0) / det : 0;
+
+      const segLen = vDist(p0, p3);
+      const eps = 1e-5 * segLen;
+      // Khống chế độ dài tay đòn <= 0.85 để đường cong không bao giờ bị phình hay gãy móc
+      if (alphaL < eps || alphaR < eps || alphaL > segLen * 0.85 || alphaR > segLen * 0.85) {
+        const d = segLen / 3;
+        return [p0, vAdd(p0, vScale(tHat1, d)), vAdd(p3, vScale(tHat2, d)), p3];
+      }
+      return [p0, vAdd(p0, vScale(tHat1, alphaL)), vAdd(p3, vScale(tHat2, alphaR)), p3];
+    }
+
+    function computeMaxError(pts, first, last, bez, u) {
+      let maxDist = 0;
+      let splitPoint = Math.floor((first + last) / 2);
+      for (let i = first + 1; i < last; i++) {
+        const d = vDist(evalCubic(bez, u[i - first]), pts[i]);
+        if (d >= maxDist) {
+          maxDist = d;
+          splitPoint = i;
+        }
+      }
+      return { maxDist, splitPoint };
+    }
+
+    function reparameterize(pts, first, last, u, bez) {
+      const out = new Float32Array(u.length);
+      out[0] = 0;
+      out[u.length - 1] = 1;
+      for (let i = 1; i < u.length - 1; i++) {
+        const t = u[i];
+        const q = evalCubic(bez, t);
+        const mt = 1 - t;
+        const q1 = {
+          x: 3 * (mt * mt * (bez[1].x - bez[0].x) + 2 * mt * t * (bez[2].x - bez[1].x) + t * t * (bez[3].x - bez[2].x)),
+          y: 3 * (mt * mt * (bez[1].y - bez[0].y) + 2 * mt * t * (bez[2].y - bez[1].y) + t * t * (bez[3].y - bez[2].y)),
+        };
+        const q2 = {
+          x: 6 * (mt * (bez[2].x - 2 * bez[1].x + bez[0].x) + t * (bez[3].x - 2 * bez[2].x + bez[1].x)),
+          y: 6 * (mt * (bez[2].y - 2 * bez[1].y + bez[0].y) + t * (bez[3].y - 2 * bez[2].y + bez[1].y)),
+        };
+        const diff = vSub(q, pts[first + i]);
+        const num = vDot(diff, q1);
+        const den = vDot(q1, q1) + vDot(diff, q2);
+        let nt = Math.abs(den) > 1e-8 ? t - num / den : t;
+        out[i] = nt < 0 ? 0 : nt > 1 ? 1 : nt;
+      }
+      return out;
+    }
+
+    function fitCubicRecursive(pts, first, last, tHat1, tHat2, lineTol, curveTol, depth, outCmds) {
+      const n = last - first + 1;
+      if (n <= 2 || maxPerpDistance(pts, first, last) <= lineTol) {
+        outCmds.push({ type: "L", p: pts[last] });
+        return;
+      }
+
+      let u = new Float32Array(n);
+      u[0] = 0;
+      for (let i = 1; i < n; i++) {
+        u[i] = u[i - 1] + vDist(pts[first + i], pts[first + i - 1]);
+      }
+      const totalLen = u[n - 1] || 1;
+      for (let i = 1; i < n; i++) u[i] /= totalLen;
+
+      let bez = generateBezier(pts, first, last, u, tHat1, tHat2);
+      let err = computeMaxError(pts, first, last, bez, u);
+
+      if (err.maxDist <= curveTol || depth >= 6) {
+        outCmds.push({ type: "C", c1: bez[1], c2: bez[2], p: bez[3] });
+        return;
+      }
+
+      if (err.maxDist < curveTol * 3.0) {
+        for (let iter = 0; iter < 4; iter++) {
+          u = reparameterize(pts, first, last, u, bez);
+          bez = generateBezier(pts, first, last, u, tHat1, tHat2);
+          err = computeMaxError(pts, first, last, bez, u);
+          if (err.maxDist <= curveTol) {
+            outCmds.push({ type: "C", c1: bez[1], c2: bez[2], p: bez[3] });
+            return;
+          }
+        }
+      }
+
+      const split = Math.max(first + 1, Math.min(last - 1, err.splitPoint));
+      const k = Math.min(3, split - first, last - split);
+      let centerVec = vSub(pts[split - k], pts[split + k]);
+      if (Math.hypot(centerVec.x, centerVec.y) < 1e-6) {
+        centerVec = vSub(pts[first], pts[last]);
+      }
+      const tCenterLeft = vNorm(centerVec);
+      const tCenterRight = { x: -tCenterLeft.x, y: -tCenterLeft.y };
+
+      fitCubicRecursive(pts, first, split, tHat1, tCenterLeft, lineTol, curveTol, depth + 1, outCmds);
+      fitCubicRecursive(pts, split, last, tCenterRight, tHat2, lineTol, curveTol, depth + 1, outCmds);
+    }
+
+    // Lấy mẫu lại vòng kín đều khoảng cách để làm mịn & dò góc chuẩn tuyệt đối
+    function resampleClosedLoop(rawPts, targetStep) {
+      const clean = [];
+      for (const p of rawPts) {
+        if (clean.length === 0 || vDist(clean[clean.length - 1], p) > 1e-4) {
+          clean.push(p);
+        }
+      }
+      if (clean.length > 2 && vDist(clean[0], clean[clean.length - 1]) < 1e-4) clean.pop();
+      const m = clean.length;
+      if (m < 3) return null;
+
+      const cum = new Float32Array(m + 1);
+      for (let i = 0; i < m; i++) {
+        cum[i + 1] = cum[i] + vDist(clean[i], clean[(i + 1) % m]);
+      }
+      const perim = cum[m];
+      if (perim < 1.5) return null;
+
+      const count = Math.max(8, Math.round(perim / targetStep));
+      const step = perim / count;
+      const out = [];
+      let seg = 0;
+      for (let i = 0; i < count; i++) {
+        const target = i * step;
+        while (seg < m - 1 && cum[seg + 1] < target) seg++;
+        const segLen = cum[seg + 1] - cum[seg];
+        const t = segLen > 1e-6 ? (target - cum[seg]) / segLen : 0;
+        const a = clean[seg];
+        const b = clean[(seg + 1) % m];
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+      return { pts: out, step, perim };
+    }
+
+    function taubinSmoothLoop(pts, passes, pinnedMask) {
+      const n = pts.length;
+      for (let pass = 0; pass < passes; pass++) {
+        for (const factor of [0.42, -0.43]) {
+          const next = new Array(n);
+          for (let i = 0; i < n; i++) {
+            if (pinnedMask && pinnedMask[i]) {
+              next[i] = { x: pts[i].x, y: pts[i].y };
+              continue;
+            }
+            const prev = pts[(i - 1 + n) % n];
+            const nxt = pts[(i + 1) % n];
+            next[i] = {
+              x: pts[i].x + factor * (0.5 * (prev.x + nxt.x) - pts[i].x),
+              y: pts[i].y + factor * (0.5 * (prev.y + nxt.y) - pts[i].y),
+            };
+          }
+          for (let i = 0; i < n; i++) pts[i] = next[i];
+        }
+      }
+    }
+
+    function fitLoopToSmoothPath(rawPts, opts) {
+      // 1. Lấy mẫu đều khoảng cách
+      const sampleStep = Math.max(0.75, opts.scale * 0.32);
+      const resampled = resampleClosedLoop(rawPts, sampleStep);
+      if (!resampled) return null;
+
+      const pts = resampled.pts;
+      const n = pts.length;
+      const step = resampled.step;
+      const perim = resampled.perim;
+
+      // 2. Khử nhiễu vi mô nhẹ trước khi dò góc (không làm tròn góc vuông)
+      taubinSmoothLoop(pts, 2, null);
+
+      // 3. Dò góc nhọn đa điểm (miễn nhiễm hoàn toàn với bậc thang pixel trên nét xiên)
+      const winDist = Math.min(perim * 0.16, Math.max(4.2, opts.scale * 2.25));
+      const winIdx = Math.max(2, Math.round(winDist / step));
+      const k1 = Math.max(1, Math.round(winIdx * 0.38));
+      const k2 = Math.max(k1 + 1, Math.round(winIdx * 0.7));
+      const k3 = Math.max(k2 + 1, winIdx);
+
+      const angles = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const b1 = pts[(i - k1 + n) % n];
+        const b2 = pts[(i - k2 + n) % n];
+        const b3 = pts[(i - k3 + n) % n];
+        const pBack = { x: (b1.x + b2.x + b3.x) / 3, y: (b1.y + b2.y + b3.y) / 3 };
+
+        const f1 = pts[(i + k1) % n];
+        const f2 = pts[(i + k2) % n];
+        const f3 = pts[(i + k3) % n];
+        const pFwd = { x: (f1.x + f2.x + f3.x) / 3, y: (f1.y + f2.y + f3.y) / 3 };
+
+        const v1 = vNorm(vSub(pts[i], pBack));
+        const v2 = vNorm(vSub(pFwd, pts[i]));
+        const dot = Math.max(-1, Math.min(1, vDot(v1, v2)));
+        angles[i] = Math.acos(dot);
+      }
+
+      const cornerRad = (opts.cornerAngleDeg * Math.PI) / 180;
+      const strongCornerRad = (74 * Math.PI) / 180;
+      const suppressIdx = Math.max(2, Math.round(winIdx * 0.95));
+      const isCorner = new Uint8Array(n);
+      const corners = [];
+
+      for (let i = 0; i < n; i++) {
+        if (angles[i] < cornerRad) continue;
+        let isPeak = true;
+        for (let d = 1; d <= suppressIdx; d++) {
+          if (angles[(i + d) % n] > angles[i] || angles[(i - d + n) % n] >= angles[i]) {
+            isPeak = false;
+            break;
+          }
+        }
+        if (!isPeak) continue;
+
+        // Lọc độ nổi (Prominence): tránh nhận nhầm cung tròn nhỏ (như chữ ㅇ) thành góc nhọn
+        const baseAng = 0.5 * (angles[(i - winIdx + n) % n] + angles[(i + winIdx) % n]);
+        if (angles[i] < strongCornerRad && angles[i] < baseAng * 1.38 + 0.16) {
+          continue;
+        }
+
+        isCorner[i] = 1;
+        corners.push(i);
+      }
+
+      // 4. Làm mịn sâu 5 lượt toàn bộ nét cong/xiên, ghim chặt các góc nhọn thật
+      taubinSmoothLoop(pts, 5, isCorner);
+
+      const lineTol = opts.scale * (0.42 * opts.smoothLevel);
+      const curveTol = opts.scale * (0.46 * opts.smoothLevel);
+
+      const extractSpan = (idxA, idxB) => {
+        const span = [];
+        let k = idxA;
+        while (true) {
+          span.push(pts[k]);
+          if (k === idxB) break;
+          k = (k + 1) % n;
+        }
+        return span;
+      };
+
+      const computeSpanTangents = (span) => {
+        const m = span.length;
+        const kTan = Math.max(1, Math.min(Math.floor((m - 1) * 0.3), Math.round(Math.max(2, opts.scale * 1.3) / step)));
+        const tHat1 = vNorm(vSub(span[kTan], span[0]));
+        const tHat2 = vNorm(vSub(span[m - 1 - kTan], span[m - 1]));
+        return { tHat1, tHat2 };
+      };
+
+      const rawCmds = [];
+      let startPt = null;
+
+      if (corners.length >= 2) {
+        // Tự căn thẳng nét ngang/dọc gần như thẳng (chữ không bị nghiêng)
+        if (opts.snapAxis) {
+          for (let pass = 0; pass < 2; pass++) {
+            for (let c = 0; c < corners.length; c++) {
+              const idxA = corners[c];
+              const idxB = corners[(c + 1) % corners.length];
+              const span = extractSpan(idxA, idxB);
+              const pA = pts[idxA];
+              const pB = pts[idxB];
+              const segLen = vDist(pA, pB);
+              if (segLen >= opts.scale * 1.5 && maxPerpDistance(span, 0, span.length - 1) <= lineTol * 1.45) {
+                const dx = Math.abs(pB.x - pA.x);
+                const dy = Math.abs(pB.y - pA.y);
+                if (dy <= dx * 0.06 && dy <= opts.scale * 1.8) {
+                  const avgY = (pA.y + pB.y) * 0.5;
+                  pA.y = avgY;
+                  pB.y = avgY;
+                } else if (dx <= dy * 0.06 && dx <= opts.scale * 1.8) {
+                  const avgX = (pA.x + pB.x) * 0.5;
+                  pA.x = avgX;
+                  pB.x = avgX;
+                }
+              }
             }
           }
         }
-        if (maxX >= minX && maxY >= minY) {
-          const pad = 4;
-          minX = Math.max(0, minX - pad);
-          minY = Math.max(0, minY - pad);
-          maxX = Math.min(imgW - 1, maxX + pad);
-          maxY = Math.min(imgH - 1, maxY + pad);
-          const cw = maxX - minX + 1;
-          const ch = maxY - minY + 1;
-          const cropped = document.createElement("canvas");
-          cropped.width = cw;
-          cropped.height = ch;
-          cropped.getContext("2d").drawImage(outC, minX, minY, cw, ch, 0, 0, cw, ch);
-          workC = cropped;
+
+        startPt = pts[corners[0]];
+        for (let c = 0; c < corners.length; c++) {
+          const idxA = corners[c];
+          const idxB = corners[(c + 1) % corners.length];
+          const span = extractSpan(idxA, idxB);
+          const { tHat1, tHat2 } = computeSpanTangents(span);
+          fitCubicRecursive(span, 0, span.length - 1, tHat1, tHat2, lineTol, curveTol, 0, rawCmds);
+        }
+      } else {
+        // Vòng cong kín (chữ ㅇ, dấu chấm, vòng tròn): chia tại 4 cực trị để ra cung Bézier siêu tròn
+        let iTop = 0, iBot = 0, iLeft = 0, iRight = 0;
+        for (let i = 1; i < n; i++) {
+          if (pts[i].y < pts[iTop].y) iTop = i;
+          if (pts[i].y > pts[iBot].y) iBot = i;
+          if (pts[i].x < pts[iLeft].x) iLeft = i;
+          if (pts[i].x > pts[iRight].x) iRight = i;
+        }
+        const splits = Array.from(new Set([iTop, iRight, iBot, iLeft])).sort((a, b) => a - b);
+        if (splits.length < 2) {
+          splits.length = 0;
+          splits.push(0, Math.floor(n / 2));
+        }
+
+        startPt = pts[splits[0]];
+        const tanStep = Math.max(2, Math.min(6, Math.floor(n / 14)));
+        for (let s = 0; s < splits.length; s++) {
+          const idxA = splits[s];
+          const idxB = splits[(s + 1) % splits.length];
+          const span = extractSpan(idxA, idxB);
+          const tHat1 = vNorm(vSub(pts[(idxA + tanStep) % n], pts[(idxA - tanStep + n) % n]));
+          const tHat2 = vNorm(vSub(pts[(idxB - tanStep + n) % n], pts[(idxB + tanStep) % n]));
+          fitCubicRecursive(span, 0, span.length - 1, tHat1, tHat2, lineTol, curveTol, 0, rawCmds);
         }
       }
 
-      // 3. Phóng to mượt (nếu chọn 2x/3x) + làm nét nhẹ lần cuối
-      let finalC = workC;
-      if (exportScale > 1) {
-        let tw = workC.width * exportScale;
-        let th = workC.height * exportScale;
-        const maxSide = 3200;
-        if (Math.max(tw, th) > maxSide) {
-          const r = maxSide / Math.max(tw, th);
-          tw = Math.round(tw * r);
-          th = Math.round(th * r);
-        }
-        finalC = document.createElement("canvas");
-        finalC.width = tw;
-        finalC.height = th;
-        const fctx = finalC.getContext("2d", { willReadFrequently: true });
-        fctx.imageSmoothingEnabled = true;
-        fctx.imageSmoothingQuality = "high";
-        fctx.drawImage(workC, 0, 0, tw, th);
+      // 5. Hậu xử lý: quy đổi về tọa độ gốc, chuyển cung gần thẳng thành L & gộp đoạn thẳng đồng tuyến
+      const invS = 1 / opts.scale;
+      const toOrig = (p) => ({ x: p.x * invS, y: p.y * invS });
+      const sPt = toOrig(startPt);
 
-        // Chốt nét nhẹ sau phóng to để cạnh không bị mềm
-        const upData = fctx.getImageData(0, 0, tw, th);
-        const crisp = applyLuminanceEnhance(upData, 0.35, 0);
-        fctx.putImageData(crisp, 0, 0);
+      const cmds = [];
+      let cur = sPt;
+      for (const cmd of rawCmds) {
+        const p = toOrig(cmd.p);
+        if (vDist(cur, p) < 0.04) continue;
+
+        if (cmd.type === "C") {
+          const c1 = toOrig(cmd.c1);
+          const c2 = toOrig(cmd.c2);
+          if (pointToSegDist(c1, cur, p) < 0.14 && pointToSegDist(c2, cur, p) < 0.14) {
+            cmds.push({ type: "L", p });
+          } else {
+            cmds.push({ type: "C", c1, c2, p });
+          }
+        } else {
+          cmds.push({ type: "L", p });
+        }
+        cur = p;
       }
 
-      finalC.toBlob((blob) => {
+      // Gộp các đoạn thẳng liên tiếp thẳng hàng (góc lệch < 10°) để giảm tối đa node thừa
+      const merged = [];
+      for (const cmd of cmds) {
+        if (cmd.type === "L" && merged.length > 0 && merged[merged.length - 1].type === "L") {
+          const prevEnd = merged.length >= 2 ? merged[merged.length - 2].p : sPt;
+          const mid = merged[merged.length - 1].p;
+          const next = cmd.p;
+          const v1 = vNorm(vSub(mid, prevEnd));
+          const v2 = vNorm(vSub(next, mid));
+          if (vDot(v1, v2) > 0.985 && pointToSegDist(mid, prevEnd, next) <= 0.22 * opts.smoothLevel) {
+            merged[merged.length - 1].p = next;
+            continue;
+          }
+        }
+        merged.push(cmd);
+      }
+
+      if (merged.length === 0) return null;
+
+      const r2 = (v) => Math.round(v * 100) / 100;
+      let d = `M${r2(sPt.x)} ${r2(sPt.y)}`;
+      let lineCount = 0;
+      let curveCount = 0;
+
+      for (const cmd of merged) {
+        if (cmd.type === "L") {
+          d += ` L${r2(cmd.p.x)} ${r2(cmd.p.y)}`;
+          lineCount++;
+        } else {
+          d += ` C${r2(cmd.c1.x)} ${r2(cmd.c1.y)} ${r2(cmd.c2.x)} ${r2(cmd.c2.y)} ${r2(cmd.p.x)} ${r2(cmd.p.y)}`;
+          curveCount++;
+        }
+      }
+      d += " Z";
+      return { d, lineCount, curveCount };
+    }
+
+    function rgbToHex(r, g, b) {
+      const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+      return `#${h(r)}${h(g)}${h(b)}`;
+    }
+
+    function vectorizeSmoothBW(img) {
+      const origW = img.naturalWidth;
+      const origH = img.naturalHeight;
+      const thresh = parseInt($("v-thresh").value, 10);
+      const blurVal = parseFloat($("v-blur").value);
+      const cornerDeg = parseInt($("v-corner").value, 10);
+      const smoothLevel = parseFloat($("v-smooth").value);
+      const speckle = parseInt($("v-speckle").value, 10);
+      const doInvert = $("v-invert").checked;
+      const snapAxis = $("v-snap-axis").checked;
+      const removeBg = $("v-remove-bg").checked;
+      const keepColor = $("v-keep-color").checked;
+
+      // Phóng to tối đa 6x (giới hạn cạnh lớn nhất 2400px) để nội suy sub-pixel siêu mịn cho chữ nhỏ
+      const maxDim = Math.max(origW, origH);
+      const scale = Math.max(1, Math.min(6, 2400 / maxDim));
+      const w = Math.round(origW * scale);
+      const h = Math.round(origH * scale);
+
+      const canvas = createCanvasFromImage(img, w, h, doInvert ? "#000000" : "#ffffff");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      const inkField = new Float32Array(w * h);
+      const effectiveThresh = vMode === "thin" ? Math.min(242, thresh + 12) : thresh;
+
+      let sumR = 0, sumG = 0, sumB = 0, inkCount = 0;
+
+      for (let i = 0; i < w * h; i++) {
+        const p = i * 4;
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+        let val;
+        if (doInvert) {
+          val = 255 - lum;
+        } else {
+          // Tính cả độ lệch màu so với nền trắng để chữ màu xanh/đỏ vẫn nổi rõ
+          const distWhite = Math.hypot(255 - r, 255 - g, 255 - b) * 0.57735;
+          val = Math.min(lum, 255 - distWhite);
+        }
+        inkField[i] = val;
+
+        if (keepColor && val < effectiveThresh - 25) {
+          sumR += r;
+          sumG += g;
+          sumB += b;
+          inkCount++;
+        }
+      }
+
+      // Tính màu chữ: nếu là đen/xám đậm thì tự ép đen thuần #000000 chuẩn in ấn
+      let fillColor = "#000000";
+      if (keepColor && inkCount > 10) {
+        const ar = sumR / inkCount;
+        const ag = sumG / inkCount;
+        const ab = sumB / inkCount;
+        const chroma = Math.max(ar, ag, ab) - Math.min(ar, ag, ab);
+        if (!(ar < 55 && ag < 55 && ab < 55 && chroma < 25)) {
+          fillColor = rgbToHex(ar, ag, ab);
+        }
+      }
+
+      // Sigma Gaussian tỉ lệ theo scale giúp "hòa tan" hoàn toàn bậc thang pixel
+      let sigma = Math.max(blurVal * 0.45, blurVal * 0.18 * scale);
+      if (vMode === "thin") sigma *= 0.68;
+
+      const smoothField = gaussianBlurSigma(inkField, w, h, sigma);
+      const minArea = speckle * scale * scale * 0.55;
+      const loops = extractSubpixelContours(smoothField, w, h, effectiveThresh, minArea);
+
+      const pathParts = [];
+      let totalLines = 0;
+      let totalCurves = 0;
+
+      for (const loop of loops) {
+        const res = fitLoopToSmoothPath(loop, {
+          scale,
+          smoothLevel: vMode === "thin" ? Math.max(0.5, smoothLevel * 0.85) : smoothLevel,
+          cornerAngleDeg: cornerDeg,
+          snapAxis,
+        });
+        if (res) {
+          pathParts.push(res.d);
+          totalLines += res.lineCount;
+          totalCurves += res.curveCount;
+        }
+      }
+
+      const bgRect = removeBg ? "" : `<rect width="${origW}" height="${origH}" fill="${doInvert ? "#000000" : "#ffffff"}"/>`;
+      const combinedPath = pathParts.length
+        ? `<path fill="${fillColor}" fill-rule="evenodd" d="${pathParts.join(" ")}"/>`
+        : "";
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${origW}" height="${origH}" viewBox="0 0 ${origW} ${origH}">${bgRect}${combinedPath}</svg>`;
+      return {
+        svg,
+        shapes: pathParts.length,
+        lines: totalLines,
+        curves: totalCurves,
+        fillColor,
+      };
+    }
+
+    // =========================================================================
+    // TAB 1: CHẾ ĐỘ NHIỀU MÀU (IMAGETRACERJS) + RENDER PREVIEW SẮC NÉT
+    // =========================================================================
+    function floodFillRemoveBg(imgData, tolerance, extraSeeds = [], removeAllMatch = false, feather = 1) {
+      const { width: w, height: h, data } = imgData;
+      const total = w * h;
+      const bgMask = new Uint8Array(total);
+
+      const corners = [0, w - 1, (h - 1) * w, total - 1];
+      let bgR = 255, bgG = 255, bgB = 255, bestBrightness = -1;
+      for (const idx of corners) {
+        const p = idx * 4;
+        if (data[p + 3] < 20) continue;
+        const lum = data[p] + data[p + 1] + data[p + 2];
+        if (lum > bestBrightness) {
+          bestBrightness = lum;
+          bgR = data[p]; bgG = data[p + 1]; bgB = data[p + 2];
+        }
+      }
+
+      const matchColor = (p, tr, tg, tb, tol) => {
+        if (data[p + 3] < 15) return true;
+        return Math.abs(data[p] - tr) <= tol && Math.abs(data[p + 1] - tg) <= tol && Math.abs(data[p + 2] - tb) <= tol;
+      };
+
+      if (removeAllMatch) {
+        for (let i = 0; i < total; i++) {
+          if (matchColor(i * 4, bgR, bgG, bgB, tolerance)) bgMask[i] = 1;
+        }
+      } else {
+        const queue = new Int32Array(total);
+        let head = 0, tail = 0;
+        const enqueueIfMatch = (x, y, tr, tg, tb) => {
+          const idx = y * w + x;
+          if (bgMask[idx]) return;
+          if (matchColor(idx * 4, tr, tg, tb, tolerance)) {
+            bgMask[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+        for (let x = 0; x < w; x++) {
+          enqueueIfMatch(x, 0, bgR, bgG, bgB);
+          enqueueIfMatch(x, h - 1, bgR, bgG, bgB);
+        }
+        for (let y = 0; y < h; y++) {
+          enqueueIfMatch(0, y, bgR, bgG, bgB);
+          enqueueIfMatch(w - 1, y, bgR, bgG, bgB);
+        }
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % w, cy = (cur - cx) / w;
+          if (cx > 0) enqueueIfMatch(cx - 1, cy, bgR, bgG, bgB);
+          if (cx < w - 1) enqueueIfMatch(cx + 1, cy, bgR, bgG, bgB);
+          if (cy > 0) enqueueIfMatch(cx, cy - 1, bgR, bgG, bgB);
+          if (cy < h - 1) enqueueIfMatch(cx, cy + 1, bgR, bgG, bgB);
+        }
+        for (const seed of extraSeeds) {
+          const sx = Math.max(0, Math.min(w - 1, Math.round(seed.x * w)));
+          const sy = Math.max(0, Math.min(h - 1, Math.round(seed.y * h)));
+          const sIdx = sy * w + sx;
+          if (bgMask[sIdx]) continue;
+          const sp = sIdx * 4;
+          const sr = data[sp], sg = data[sp + 1], sb = data[sp + 2];
+          head = 0; tail = 0;
+          bgMask[sIdx] = 1;
+          queue[tail++] = sIdx;
+          while (head < tail) {
+            const cur = queue[head++];
+            const cx = cur % w, cy = (cur - cx) / w;
+            if (cx > 0) enqueueIfMatch(cx - 1, cy, sr, sg, sb);
+            if (cx < w - 1) enqueueIfMatch(cx + 1, cy, sr, sg, sb);
+            if (cy > 0) enqueueIfMatch(cx, cy - 1, sr, sg, sb);
+            if (cy < h - 1) enqueueIfMatch(cx, cy + 1, sr, sg, sb);
+          }
+        }
+      }
+
+      for (let i = 0; i < total; i++) {
+        if (bgMask[i]) data[i * 4 + 3] = 0;
+      }
+
+      if (feather > 0) {
+        for (let pass = 0; pass < feather; pass++) {
+          const nextAlpha = new Uint8Array(total);
+          for (let i = 0; i < total; i++) nextAlpha[i] = data[i * 4 + 3];
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const a = data[idx * 4 + 3];
+              if (a === 0) continue;
+              const nTrans =
+                (data[(idx - 1) * 4 + 3] === 0 ? 1 : 0) +
+                (data[(idx + 1) * 4 + 3] === 0 ? 1 : 0) +
+                (data[(idx - w) * 4 + 3] === 0 ? 1 : 0) +
+                (data[(idx + w) * 4 + 3] === 0 ? 1 : 0);
+              if (nTrans > 0) {
+                const p = idx * 4;
+                const diff = Math.max(Math.abs(data[p] - bgR), Math.abs(data[p + 1] - bgG), Math.abs(data[p + 2] - bgB));
+                if (diff < tolerance * 1.9) {
+                  const factor = Math.max(0, (diff - tolerance * 0.5) / (tolerance * 1.4));
+                  nextAlpha[idx] = Math.round(a * Math.min(1, factor));
+                }
+              }
+            }
+          }
+          for (let i = 0; i < total; i++) data[i * 4 + 3] = nextAlpha[i];
+        }
+      }
+    }
+
+    function vectorizeColor(img) {
+      if (typeof ImageTracer === "undefined") {
+        throw new Error("Chưa tải được thư viện ImageTracerJS cho chế độ Nhiều màu.");
+      }
+      const removeBg = $("v-remove-bg").checked;
+      const speckle = parseInt($("v-speckle").value, 10);
+      const smooth = parseFloat($("v-smooth").value);
+      const numColors = parseInt($("v-colors").value, 10);
+
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (Math.max(w, h) < 900) {
+        const r = Math.min(2.5, 1600 / Math.max(w, h));
+        w = Math.round(w * r);
+        h = Math.round(h * r);
+      }
+
+      const canvas = createCanvasFromImage(img, w, h, removeBg ? "#ffffff" : null);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, w, h);
+      if (removeBg) floodFillRemoveBg(imgData, 28, [], false, 0);
+
+      const rawSvg = ImageTracer.imagedataToSVG(imgData, {
+        ltres: smooth * 1.5,
+        qtres: smooth * 1.5,
+        pathomit: speckle,
+        rightangleenhance: false,
+        colorsampling: 2,
+        numberofcolors: numColors,
+        colorquantcycles: 3,
+        blurradius: 3,
+        blurdelta: 25,
+        strokewidth: 0,
+        viewbox: true,
+        desc: false,
+        roundcoords: 2,
+        scale: 1,
+      });
+
+      const doc = new DOMParser().parseFromString(rawSvg, "image/svg+xml");
+      const svg = doc.querySelector("svg");
+      svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      svg.setAttribute("width", String(w));
+      svg.setAttribute("height", String(h));
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+      let kept = 0;
+      for (const p of Array.from(svg.querySelectorAll("path"))) {
+        const op = p.getAttribute("opacity");
+        if (op !== null && parseFloat(op) < 0.08) {
+          p.remove();
+          continue;
+        }
+        p.removeAttribute("stroke");
+        p.removeAttribute("stroke-width");
+        if (op === "1") p.removeAttribute("opacity");
+        kept++;
+      }
+      return { svg: new XMLSerializer().serializeToString(svg), paths: kept };
+    }
+
+    function getPreviewDimensions() {
+      if (!vSourceImg) return { w: 100, h: 100 };
+      const origW = vSourceImg.naturalWidth;
+      const origH = vSourceImg.naturalHeight;
+      const zoom = parseInt($("v-zoom").value, 10) / 100;
+      const fitScale = Math.min(1, 520 / Math.max(origW, 1), 340 / Math.max(origH, 1));
+      const baseScale = Math.max(fitScale, Math.min(3.0, 340 / Math.max(origW, origH)));
+      return {
+        w: Math.max(20, Math.round(origW * baseScale * zoom)),
+        h: Math.max(20, Math.round(origH * baseScale * zoom)),
+      };
+    }
+
+    function renderVectorPreview() {
+      if (!vLastSvg || !vSourceImg) return;
+      const stage = $("v-stage");
+      const { w, h } = getPreviewDimensions();
+
+      stage.innerHTML = "";
+      const holder = document.createElement("div");
+      holder.id = "v-preview-holder";
+      holder.style.position = "relative";
+      holder.style.width = w + "px";
+      holder.style.height = h + "px";
+      holder.style.flexShrink = "0";
+
+      const svgWrap = document.createElement("div");
+      svgWrap.id = "v-svg-wrap";
+      svgWrap.style.width = "100%";
+      svgWrap.style.height = "100%";
+      svgWrap.innerHTML = vLastSvg;
+      const svgEl = svgWrap.querySelector("svg");
+      if (svgEl) {
+        svgEl.setAttribute("width", "100%");
+        svgEl.setAttribute("height", "100%");
+        svgEl.setAttribute("shape-rendering", "geometricPrecision");
+        svgEl.style.display = "block";
+      }
+
+      const origImg = document.createElement("img");
+      origImg.id = "v-orig-compare";
+      origImg.src = $("v-thumb").src;
+      origImg.style.position = "absolute";
+      origImg.style.inset = "0";
+      origImg.style.width = "100%";
+      origImg.style.height = "100%";
+      origImg.style.display = "none";
+      origImg.style.imageRendering = "pixelated";
+
+      holder.appendChild(svgWrap);
+      holder.appendChild(origImg);
+      stage.appendChild(holder);
+    }
+
+    function setVectorSource(img, dataUrl) {
+      vSourceImg = img;
+      const thumb = $("v-thumb");
+      thumb.src = dataUrl;
+      thumb.style.display = "inline-block";
+      $("v-compare-btn").disabled = false;
+      runVectorize();
+    }
+
+    function runVectorize() {
+      if (!vSourceImg) return;
+      const statusEl = $("v-status");
+      const t0 = performance.now();
+
+      try {
+        let infoText = "";
+        if (vMode === "color") {
+          const res = vectorizeColor(vSourceImg);
+          vLastSvg = res.svg;
+          const kb = (new Blob([vLastSvg]).size / 1024).toFixed(1);
+          const sec = ((performance.now() - t0) / 1000).toFixed(2);
+          infoText = `✅ Xong trong ${sec}s · ${res.paths} mảng màu · ${kb} KB (Nhớ chuyển CMYK trong CorelDRAW khi in)`;
+        } else {
+          const res = vectorizeSmoothBW(vSourceImg);
+          vLastSvg = res.svg;
+          const kb = (new Blob([vLastSvg]).size / 1024).toFixed(1);
+          const sec = ((performance.now() - t0) / 1000).toFixed(2);
+          infoText = `✅ Xong trong ${sec}s · ${res.shapes} nét kín · ${res.lines} đoạn thẳng + ${res.curves} cung cong Bézier · Màu ${res.fillColor} · ${kb} KB`;
+        }
+
+        renderVectorPreview();
+        statusEl.className = "status-bar ok";
+        statusEl.textContent = infoText;
+        $("v-download-btn").disabled = false;
+        $("v-copy-svg-btn").disabled = false;
+      } catch (err) {
+        statusEl.className = "status-bar err";
+        statusEl.textContent = `❌ Lỗi: ${err.message}`;
+      }
+    }
+
+    const debouncedVectorize = debounce(runVectorize, 100, (t) => {
+      if (t !== undefined) vTimer = t;
+      return vTimer;
+    });
+
+    setupDropzone($("v-dropzone"), $("v-file"), setVectorSource);
+
+    document.querySelectorAll("#v-modes .mode-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        vMode = card.dataset.mode;
+        document.querySelectorAll("#v-modes .mode-card").forEach((c) => c.classList.toggle("active", c === card));
+        const isColor = vMode === "color";
+        $("v-thresh-wrap").classList.toggle("hidden", isColor);
+        $("v-blur-wrap").classList.toggle("hidden", isColor);
+        $("v-corner-wrap").classList.toggle("hidden", isColor);
+        $("v-snap-wrap").classList.toggle("hidden", isColor);
+        $("v-invert-wrap").classList.toggle("hidden", isColor);
+        $("v-keep-color-wrap").classList.toggle("hidden", isColor);
+        $("v-colors-wrap").classList.toggle("hidden", !isColor);
+        debouncedVectorize();
+      });
+    });
+
+    ["v-keep-color", "v-snap-axis", "v-remove-bg", "v-invert"].forEach((id) => {
+      $(id).addEventListener("change", debouncedVectorize);
+    });
+
+    const bindSlider = (id, valId, cb, suffix = "") => {
+      $(id).addEventListener("input", () => {
+        $(valId).textContent = $(id).value + suffix;
+        cb();
+      });
+    };
+    bindSlider("v-thresh", "v-thresh-val", debouncedVectorize);
+    bindSlider("v-blur", "v-blur-val", debouncedVectorize);
+    bindSlider("v-corner", "v-corner-val", debouncedVectorize, "°");
+    bindSlider("v-colors", "v-colors-val", debouncedVectorize);
+    bindSlider("v-speckle", "v-speckle-val", debouncedVectorize);
+    bindSlider("v-smooth", "v-smooth-val", debouncedVectorize);
+
+    $("v-zoom").addEventListener("input", () => {
+      $("v-zoom-val").textContent = $("v-zoom").value + "%";
+      const holder = $("v-preview-holder");
+      if (holder) {
+        const { w, h } = getPreviewDimensions();
+        holder.style.width = w + "px";
+        holder.style.height = h + "px";
+      }
+    });
+
+    const showOrig = () => {
+      const orig = $("v-orig-compare");
+      const wrap = $("v-svg-wrap");
+      if (orig && wrap) {
+        orig.style.display = "block";
+        wrap.style.visibility = "hidden";
+      }
+    };
+    const showSvg = () => {
+      const orig = $("v-orig-compare");
+      const wrap = $("v-svg-wrap");
+      if (orig && wrap) {
+        orig.style.display = "none";
+        wrap.style.visibility = "visible";
+      }
+    };
+    $("v-compare-btn").addEventListener("mousedown", showOrig);
+    $("v-compare-btn").addEventListener("mouseup", showSvg);
+    $("v-compare-btn").addEventListener("mouseleave", showSvg);
+    $("v-compare-btn").addEventListener("touchstart", showOrig);
+    $("v-compare-btn").addEventListener("touchend", showSvg);
+
+    $("v-download-btn").addEventListener("click", () => {
+      if (!vLastSvg) return;
+      const blob = new Blob([vLastSvg], { type: "image/svg+xml;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vector_text_muot_corel.svg";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    $("v-copy-svg-btn").addEventListener("click", async () => {
+      if (!vLastSvg) return;
+      await navigator.clipboard.writeText(vLastSvg);
+      const btn = $("v-copy-svg-btn");
+      const old = btn.textContent;
+      btn.textContent = "✅ Đã copy!";
+      setTimeout(() => (btn.textContent = old), 1500);
+    });
+
+    // =========================================================================
+    // TAB 2: TÁCH NỀN SIÊU TỐC & LÀM NÉT ẢNH
+    // =========================================================================
+    function applySharpenAndContrast(imgData, sharpenAmount, contrastVal) {
+      const { width: w, height: h, data } = imgData;
+      if (contrastVal !== 0) {
+        const factor = (259 * (contrastVal + 255)) / (255 * (259 - contrastVal));
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] === 0) continue;
+          data[i] = Math.max(0, Math.min(255, factor * (data[i] - 128) + 128));
+          data[i + 1] = Math.max(0, Math.min(255, factor * (data[i + 1] - 128) + 128));
+          data[i + 2] = Math.max(0, Math.min(255, factor * (data[i + 2] - 128) + 128));
+        }
+      }
+      if (sharpenAmount > 0) {
+        const orig = new Uint8ClampedArray(data);
+        const temp = new Uint8ClampedArray(data.length);
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            const xL = x > 0 ? x - 1 : 0, xR = x < w - 1 ? x + 1 : w - 1;
+            const p = (row + x) * 4, pL = (row + xL) * 4, pR = (row + xR) * 4;
+            temp[p] = (orig[pL] + (orig[p] << 1) + orig[pR]) >> 2;
+            temp[p + 1] = (orig[pL + 1] + (orig[p + 1] << 1) + orig[pR + 1]) >> 2;
+            temp[p + 2] = (orig[pL + 2] + (orig[p + 2] << 1) + orig[pR + 2]) >> 2;
+          }
+        }
+        for (let y = 0; y < h; y++) {
+          const yU = y > 0 ? y - 1 : 0, yD = y < h - 1 ? y + 1 : h - 1;
+          for (let x = 0; x < w; x++) {
+            const p = (y * w + x) * 4;
+            if (orig[p + 3] === 0) continue;
+            const pU = (yU * w + x) * 4, pD = (yD * w + x) * 4;
+            for (let c = 0; c < 3; c++) {
+              const blur = (temp[pU + c] + (temp[p + c] << 1) + temp[pD + c]) >> 2;
+              const sharp = orig[p + c] + sharpenAmount * (orig[p + c] - blur);
+              data[p + c] = sharp < 0 ? 0 : sharp > 255 ? 255 : sharp;
+            }
+          }
+        }
+      }
+    }
+
+    function setEnhanceSource(img, dataUrl) {
+      eSourceImg = img;
+      eExtraSeeds = [];
+      const thumb = $("e-thumb");
+      thumb.src = dataUrl;
+      thumb.style.display = "inline-block";
+      updateSeedButtons();
+      runEnhance();
+    }
+
+    function updateSeedButtons() {
+      const hasSeeds = eExtraSeeds.length > 0;
+      $("e-undo-seed-btn").disabled = !hasSeeds;
+      $("e-clear-seeds-btn").disabled = !hasSeeds;
+    }
+
+    function autoCropCanvas(canvas) {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const { width: w, height: h, data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 10) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX || maxY < minY) return { canvas, offsetX: 0, offsetY: 0 };
+      const pad = 4;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(w - 1, maxX + pad);
+      maxY = Math.min(h - 1, maxY + pad);
+      const cw = maxX - minX + 1, ch = maxY - minY + 1;
+      const out = document.createElement("canvas");
+      out.width = cw;
+      out.height = ch;
+      out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+      return { canvas: out, offsetX: minX, offsetY: minY };
+    }
+
+    function runEnhance() {
+      if (!eSourceImg) return;
+      const t0 = performance.now();
+      const statusEl = $("e-status");
+      try {
+        const origW = eSourceImg.naturalWidth, origH = eSourceImg.naturalHeight;
+        const baseCanvas = createCanvasFromImage(eSourceImg, origW, origH, null);
+        const baseCtx = baseCanvas.getContext("2d", { willReadFrequently: true });
+        const baseData = baseCtx.getImageData(0, 0, origW, origH);
+
+        if ($("e-remove-bg").checked || eExtraSeeds.length > 0) {
+          floodFillRemoveBg(
+            baseData,
+            parseInt($("e-tol").value, 10),
+            eExtraSeeds,
+            $("e-remove-all-match").checked,
+            parseInt($("e-feather").value, 10)
+          );
+          baseCtx.putImageData(baseData, 0, 0);
+        }
+
+        let targetW = origW * eScale, targetH = origH * eScale;
+        const maxDim = Math.max(targetW, targetH);
+        if (maxDim > 3000) {
+          const r = 3000 / maxDim;
+          targetW = Math.round(targetW * r);
+          targetH = Math.round(targetH * r);
+        }
+
+        const upCanvas = createCanvasFromImage(baseCanvas, targetW, targetH, null);
+        const upCtx = upCanvas.getContext("2d", { willReadFrequently: true });
+        const upData = upCtx.getImageData(0, 0, targetW, targetH);
+        applySharpenAndContrast(upData, parseFloat($("e-sharpen").value), parseInt($("e-contrast").value, 10));
+        upCtx.putImageData(upData, 0, 0);
+
+        let finalCanvas = upCanvas, offsetX = 0, offsetY = 0;
+        if ($("e-autocrop").checked) {
+          const cropped = autoCropCanvas(upCanvas);
+          finalCanvas = cropped.canvas;
+          offsetX = cropped.offsetX;
+          offsetY = cropped.offsetY;
+        }
+
+        eLastCanvas = finalCanvas;
+        eLastCropOffset = { offsetX, offsetY, fullW: targetW, fullH: targetH };
+        finalCanvas.className = "clickable";
+        finalCanvas.title = "Click vào vùng nền kín muốn xóa thêm";
+        finalCanvas.addEventListener("click", (ev) => {
+          const rect = finalCanvas.getBoundingClientRect();
+          const clickX = ((ev.clientX - rect.left) / rect.width) * finalCanvas.width;
+          const clickY = ((ev.clientY - rect.top) / rect.height) * finalCanvas.height;
+          eExtraSeeds.push({
+            x: (clickX + eLastCropOffset.offsetX) / eLastCropOffset.fullW,
+            y: (clickY + eLastCropOffset.offsetY) / eLastCropOffset.fullH,
+          });
+          updateSeedButtons();
+          runEnhance();
+        });
+
+        const stage = $("e-stage");
+        stage.innerHTML = "";
+        stage.appendChild(finalCanvas);
+
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        statusEl.className = "status-bar ok";
+        statusEl.textContent = `✅ Xong trong ${elapsed}s · ${origW}×${origH} px → ${finalCanvas.width}×${finalCanvas.height} px`;
+        $("e-download-btn").disabled = false;
+        $("e-send-vector-btn").disabled = false;
+      } catch (err) {
+        statusEl.className = "status-bar err";
+        statusEl.textContent = `❌ Lỗi: ${err.message}`;
+      }
+    }
+
+    const debouncedEnhance = debounce(runEnhance, 90, (t) => {
+      if (t !== undefined) eTimer = t;
+      return eTimer;
+    });
+
+    setupDropzone($("e-dropzone"), $("e-file"), setEnhanceSource);
+    document.querySelectorAll("#e-scales .pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        eScale = parseInt(pill.dataset.scale, 10);
+        document.querySelectorAll("#e-scales .pill").forEach((p) => p.classList.toggle("active", p === pill));
+        debouncedEnhance();
+      });
+    });
+    ["e-remove-bg", "e-remove-all-match", "e-autocrop"].forEach((id) => $(id).addEventListener("change", debouncedEnhance));
+    bindSlider("e-tol", "e-tol-val", debouncedEnhance);
+    bindSlider("e-feather", "e-feather-val", debouncedEnhance);
+    bindSlider("e-sharpen", "e-sharpen-val", debouncedEnhance);
+    bindSlider("e-contrast", "e-contrast-val", debouncedEnhance);
+
+    $("e-undo-seed-btn").addEventListener("click", () => { eExtraSeeds.pop(); updateSeedButtons(); runEnhance(); });
+    $("e-clear-seeds-btn").addEventListener("click", () => { eExtraSeeds = []; updateSeedButtons(); runEnhance(); });
+
+    $("e-download-btn").addEventListener("click", () => {
+      if (!eLastCanvas) return;
+      eLastCanvas.toBlob((blob) => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "tach_nen_chuan.png";
+        a.download = "anh_tach_nen_net.png";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        updateStatus(`Đã tải file PNG (${finalC.width}×${finalC.height} px).`);
       }, "image/png");
+    });
+
+    $("e-send-vector-btn").addEventListener("click", () => {
+      if (!eLastCanvas) return;
+      const dataUrl = eLastCanvas.toDataURL("image/png");
+      const img = new Image();
+      img.onload = () => {
+        setVectorSource(img, dataUrl);
+        document.querySelector('.tab-btn[data-tab="tab-vector"]').click();
+      };
+      img.src = dataUrl;
     });
   </script>
 </body>
